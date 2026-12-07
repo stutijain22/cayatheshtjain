@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { googleLogout } from '@react-oauth/google';
 import './Project.css';
 import Button from '../components/Button';
 import { useToast } from '../components/ToastContext';
+import { useAuth } from '../components/AuthContext';
+import { logout } from '../auth';
 
 const sections = ['home', 'know-your-ra', 'why-us', 'pricing', 'courses', 'faqs', 'contact'];
 
@@ -11,30 +12,22 @@ const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('home');
     const [isDisclaimersOpen, setIsDisclaimersOpen] = useState(false);
-    const [user, setUser] = useState(null);
+    const { user, displayName, hasPurchased } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const { showToast } = useToast();
 
-    useEffect(() => {
-        // Check if user is logged in
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
-        } else {
-            setUser(null);
+    const handleLogout = async () => {
+        const userName = displayName ? displayName.split(' ')[0] : 'User';
+        try {
+            await logout();
+            setIsMenuOpen(false); // Close mobile drawer
+            showToast(`Goodbye, ${userName}! Logged out successfully.`);
+            navigate('/');
+        } catch (err) {
+            console.error('Logout failed:', err);
+            showToast('Logout failed. Please try again.', 'error');
         }
-    }, [location.pathname]); // Update when navigating back from Login
-
-    const handleLogout = () => {
-        const userName = user?.name ? user.name.split(' ')[0] : 'User';
-        googleLogout(); // Clears Google session
-        localStorage.removeItem('user');
-        localStorage.removeItem('isAuthenticated');
-        setUser(null);
-        setIsMenuOpen(false); // Close mobile drawer
-        showToast(`Goodbye, ${userName}! Logged out successfully.`);
-        navigate('/');
     };
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
@@ -218,9 +211,12 @@ const Header = () => {
                         </li>
 
                         {user ? (
-                            <li className="nav-item">
+                            <li className="nav-item nav-user-item">
+                                {hasPurchased && (
+                                    <span className="subscribed-badge" title="Active subscription">✓ Subscribed</span>
+                                )}
                                 <Button variant="primary" className="logout-btn" onClick={handleLogout}>
-                                    Logout ({user.name.split(' ')[0]})
+                                    Logout ({(displayName || 'User').split(' ')[0]})
                                 </Button>
                             </li>
                         ) : (

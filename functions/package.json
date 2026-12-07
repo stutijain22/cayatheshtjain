@@ -1,0 +1,17 @@
+{
+  "name": "cayatheshtjain-functions",
+  "private": true,
+  "description": "Cloud Functions for KYC / PAN verification",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions,firestore",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.0.0",
+    "firebase-functions": "^7.0.0"
+  }
+}

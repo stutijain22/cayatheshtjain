@@ -24,7 +24,7 @@ import StandardDisclosures from './screens/DisclaimerPages/StandardDisclosures'
 import TermsOfUse from './screens/DisclaimerPages/TermsOfUse'
 import Refund from './screens/DisclaimerPages/Refund'
 import MITC from './screens/DisclaimerPages/MITC'
-import PANVerification from './screens/PanVerification'
+import PANVerification from './screens/PANVerification'
 import './App.css'
 
 import WhyUs from './screens/WhyUs'
@@ -57,6 +57,7 @@ function HomeContent() {
 
 import { requestForToken, onMessageListener } from './firebase';
 import { ToastProvider, useToast } from './components/ToastContext';
+import { AuthProvider } from './components/AuthContext';
 import ScrollToTop from './components/ScrollToTop';
 
 function AppContent() {
@@ -106,7 +107,9 @@ function AppContent() {
 function App() {
   return (
     <ToastProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </ToastProvider>
   );
 }

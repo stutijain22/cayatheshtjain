@@ -3,10 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import Section from '../components/Section';
 import Button from '../components/Button';
 import Reveal from '../components/Reveal';
+import { useAuth } from '../components/AuthContext';
+import { useToast } from '../components/ToastContext';
 import './Project.css';
 
 const PricingSection = () => {
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const { showToast } = useToast();
+
+    // Buying requires an account: logged-out users log in first, then return to checkout with the plan
+    const handleGetStarted = (plan) => {
+        if (user) {
+            navigate('/pan-verification', { state: { plan } });
+        } else {
+            showToast('Please log in or sign up to continue.');
+            navigate('/auth', { state: { from: '/pan-verification', plan } });
+        }
+    };
     const plans = [
         {
             name: "Quarterly",
@@ -90,7 +104,7 @@ const PricingSection = () => {
                                     variant="primary"
                                     fullWidth
                                     className="pricing-btn-v2"
-                                    onClick={() => navigate('/pan-verification')}
+                                    onClick={() => handleGetStarted(plan)}
                                 >
                                     GET STARTED NOW
                                 </Button>

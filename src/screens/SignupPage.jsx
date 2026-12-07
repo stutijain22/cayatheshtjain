@@ -1,52 +1,65 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google';
-import { jwtDecode } from 'jwt-decode';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import './Project.css';
 import Button from '../components/Button';
+import SocialAuthButtons from '../components/SocialAuthButtons';
 import { useToast } from '../components/ToastContext';
+import { signUpWithEmail, signInWithGoogle, signInWithApple, authErrorMessage } from '../auth';
 
 const SignupPage = () => {
     const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [name, setName] = useState('');
+    const location = useLocation();
     const { showToast } = useToast();
+    const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        // Simulating manual signup success
-        const mockUser = {
-            name: name || email.split('@')[0],
-            email: email,
-            manual: true
-        };
-        localStorage.setItem('user', JSON.stringify(mockUser));
-        localStorage.setItem('isAuthenticated', 'true');
-        showToast('Account created successfully!');
-        navigate('/');
+    const from = location.state?.from || '/';
+    const goNext = () => navigate(from, { replace: true, state: location.state?.plan ? { plan: location.state.plan } : undefined });
+
+    const set = (key) => (e) => {
+        const value = key === 'phone' ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value;
+        setForm((f) => ({ ...f, [key]: value }));
     };
 
-    const handleGoogleSuccess = (response) => {
+    const run = async (signUp, successMessage) => {
+        setError('');
+        setBusy(true);
         try {
-            const userInfo = jwtDecode(response.credential);
-
-            // Store user data
-            localStorage.setItem('user', JSON.stringify(userInfo));
-            localStorage.setItem('isAuthenticated', 'true');
-
-            showToast(`Welcome ${userInfo.name}! Account created.`);
-
-            // Redirect to home
-            navigate('/');
-        } catch (error) {
-            console.error('Signup failed:', error);
-            showToast('Signup failed. Please try again.', 'error');
+            const user = await signUp();
+            showToast(successMessage(user));
+            goNext();
+        } catch (err) {
+            console.error('Signup failed:', err);
+            const message = authErrorMessage(err);
+            setError(message);
+            if (err?.code !== 'auth/popup-closed-by-user') showToast(message, 'error');
+        } finally {
+            setBusy(false);
         }
     };
 
-    const handleGoogleError = () => {
-        showToast('Google Signup Failed', 'error');
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (form.phone.length !== 10) {
+            setError('Phone number must be exactly 10 digits.');
+            return;
+        }
+        if (form.password.length < 6) {
+            setError('Password must be at least 6 characters.');
+            return;
+        }
+        if (form.password !== form.confirm) {
+            setError('Passwords do not match.');
+            return;
+        }
+        run(
+            () => signUpWithEmail({ name: form.name.trim(), email: form.email.trim(), phone: form.phone, password: form.password }),
+            () => 'Account created successfully!'
+        );
     };
+
+    const social = (signIn) => run(signIn, (user) => `Welcome ${(user.displayName || 'User').split(' ')[0]}!`);
 
     return (
         <div className="auth-page">
@@ -65,8 +78,9 @@ const SignupPage = () => {
                                 type="text"
                                 id="signup-name"
                                 placeholder="Enter your full name"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                value={form.name}
+                                onChange={set('name')}
+                                autoComplete="name"
                                 required
                             />
                         </div>
@@ -77,8 +91,9 @@ const SignupPage = () => {
                                 type="email"
                                 id="signup-email"
                                 placeholder="Enter your email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                value={form.email}
+                                onChange={set('email')}
+                                autoComplete="email"
                                 required
                             />
                         </div>
@@ -88,7 +103,11 @@ const SignupPage = () => {
                             <input
                                 type="tel"
                                 id="signup-phone"
-                                placeholder="Enter your phone number"
+                                placeholder="Enter your 10-digit phone number"
+                                value={form.phone}
+                                onChange={set('phone')}
+                                inputMode="numeric"
+                                autoComplete="tel-national"
                                 required
                             />
                         </div>
@@ -98,7 +117,10 @@ const SignupPage = () => {
                             <input
                                 type="password"
                                 id="signup-password"
-                                placeholder="Create a password"
+                                placeholder="Create a password (min. 6 characters)"
+                                value={form.password}
+                                onChange={set('password')}
+                                autoComplete="new-password"
                                 required
                             />
                         </div>
@@ -109,33 +131,32 @@ const SignupPage = () => {
                                 type="password"
                                 id="signup-confirm"
                                 placeholder="Confirm your password"
+                                value={form.confirm}
+                                onChange={set('confirm')}
+                                autoComplete="new-password"
                                 required
                             />
                         </div>
 
-                        <Button variant="primary" fullWidth type="submit">
-                            Sign Up
+                        {error && <p className="auth-error" role="alert">{error}</p>}
+
+                        <Button variant="primary" type="submit" className="auth-submit-btn" disabled={busy}>
+                            {busy ? 'Please wait…' : 'Sign Up'}
                         </Button>
 
                         <div className="auth-divider">
                             <span>OR</span>
                         </div>
 
-                        {/* Google Signup Component */}
-                        <div className="google-login-wrapper">
-                            <GoogleLogin
-                                onSuccess={handleGoogleSuccess}
-                                onError={handleGoogleError}
-                                theme="outline"
-                                size="large"
-                                text="signup_with"
-                                shape="pill"
-                                use_fedcm_for_prompt={true}
-                            />
-                        </div>
+                        <SocialAuthButtons
+                            mode="signup"
+                            busy={busy}
+                            onGoogle={() => social(signInWithGoogle)}
+                            onApple={() => social(signInWithApple)}
+                        />
 
                         <p className="auth-footer-text">
-                            Already have an account? <Link to="/auth" className="auth-link">Login</Link>
+                            Already have an account? <Link to="/auth" state={location.state} className="auth-link">Login</Link>
                         </p>
                     </form>
                 </div>

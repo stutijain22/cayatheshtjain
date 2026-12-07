@@ -1,14 +1,14 @@
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
 
-// These are placeholders - they should match your firebaseConfig
+// Must match src/firebase-config.js (project: cayatheshtjain)
 const firebaseConfig = {
-    apiKey: "AIzaSyBHqgRjYU0KhReK4rrf7zmoRPM5HeGmSkI",
-    authDomain: "fir-6c1ad.firebaseapp.com",
-    projectId: "fir-6c1ad",
-    storageBucket: "fir-6c1ad.firebasestorage.app",
-    messagingSenderId: "1006164721042",
-    appId: "1:1006164721042:web:312954fa7b768ec8b9154b",
+    apiKey: "AIzaSyCOKPYNSYvqj-V2Fn5haB5b7LV3dmegVG0",
+    authDomain: "cayatheshtjain.firebaseapp.com",
+    projectId: "cayatheshtjain",
+    storageBucket: "cayatheshtjain.firebasestorage.app",
+    messagingSenderId: "988588902431",
+    appId: "1:988588902431:web:691b3883bfa4702fd0ed2a",
 };
 
 firebase.initializeApp(firebaseConfig);

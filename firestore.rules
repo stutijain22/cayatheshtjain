@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // First login creates the profile, always starting as "not purchased"
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.hasPurchased == false
+        && request.resource.data.purchasedPlan == null
+        && request.resource.data.purchasedAt == null;
+
+      // User may update their own name/phone/lastLoginAt, but NOT the purchase fields
+      // (hasPurchased, purchasedPlan, purchasedAt) or identity fields. Purchase fields can only be
+      // changed by the server (Cloud Functions / payment webhook) or an admin in the Firebase console.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['hasPurchased', 'purchasedPlan', 'purchasedAt', 'uid', 'email', 'provider', 'createdAt']);
+
+      allow delete: if false;
+    }
+
+    // Everything else (e.g. kyc_submissions) is written only by Cloud Functions.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
