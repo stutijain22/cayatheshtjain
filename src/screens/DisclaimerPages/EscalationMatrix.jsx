@@ -12,7 +12,7 @@ const EscalationMatrix = () => {
     ];
 
     const commonDetails = {
-        address: 'Shree Sainath chs ltd, flat No. 1802, 18 th Floor, Parsi Panchayat Road, Andheri East, Next to Kaatyani heights, Mumbai, Maharashtra- 400069',
+        address: 'Plot No 141, Sidhant Complex, Street No 6, Barkat Nagar, Tonk Phatak, Jaipur, Rajasthan 302015, India',
         contact: '+91 9636950969',
         email: 'cayathesht@gmail.com',
         hours: 'Mon-Fri 09 AM – 05 PM'

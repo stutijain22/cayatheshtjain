@@ -1,14 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { GoogleOAuthProvider } from '@react-oauth/google'
 import './index.css'
-import App from './App.jsx'
-import { GOOGLE_CLIENT_ID } from './constants'
+import App, { preloadPage } from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <App />
-    </GoogleOAuthProvider>
-  </StrictMode>,
-)
+// Load the code for the page being opened first, so the pre-rendered page is replaced without a blank flash.
+preloadPage(window.location.pathname)
+  .catch(() => {})
+  .then(() => {
+    createRoot(document.getElementById('root')).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    )
+  })

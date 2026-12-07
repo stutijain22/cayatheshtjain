@@ -1,6 +1,12 @@
 import React from 'react';
 import Reveal from '../../components/Reveal';
 import '../Project.css';
+import { SEBI_REG_NO } from '../../data/registration';
+
+// Building + street + area is what Google Maps locates reliably (floor is left out of the search)
+const MAP_QUERY = encodeURIComponent(
+    'Plot No 141, Sidhant Complex, Street No 6, Barkat Nagar, Tonk Phatak, Jaipur, Rajasthan 302015, India'
+);
 
 const RegisteredResearchAnalyst = () => {
     return (
@@ -39,7 +45,7 @@ const RegisteredResearchAnalyst = () => {
                             <Reveal direction="up" delay={0.4} className="disclaimer-reveal">
                                 <div className="rra-detail-item">
                                     <span className="rra-label">Registration Number</span>
-                                    <span className="rra-value highlight">INH000022844</span>
+                                    <span className="rra-value highlight">{SEBI_REG_NO}</span>
                                 </div>
                             </Reveal>
                             <div className="rra-divider"></div>
@@ -48,14 +54,6 @@ const RegisteredResearchAnalyst = () => {
                                 <div className="rra-detail-item">
                                     <span className="rra-label">License Type</span>
                                     <span className="rra-value">Individual</span>
-                                </div>
-                            </Reveal>
-                            <div className="rra-divider"></div>
-
-                            <Reveal direction="up" delay={0.6} className="disclaimer-reveal">
-                                <div className="rra-detail-item">
-                                    <span className="rra-label">Brand Name</span>
-                                    <span className="rra-value">Vijay Thakkar Research Services</span>
                                 </div>
                             </Reveal>
                         </div>
@@ -73,13 +71,33 @@ const RegisteredResearchAnalyst = () => {
                         <Reveal direction="up" delay={0.8} className="disclaimer-reveal">
                             <div className="rra-address-content">
                                 <p className="rra-address-text">
-                                    Flat no 1802, Shree Sainath CHS,<br />
-                                    Parsi Panchayat Road,<br />
-                                    Andheri East, Mumbai,<br />
-                                    Maharashtra, 400069,<br />
+                                    Plot No. 141, Sidhant Complex, 1st Floor,<br />
+                                    Street No. 6, Barkat Nagar,<br />
+                                    Near Tonk Phatak, Jaipur,<br />
+                                    Rajasthan, 302015,<br />
                                     India
                                 </p>
                             </div>
+                        </Reveal>
+
+                        <Reveal direction="up" delay={0.85} className="disclaimer-reveal">
+                            <div className="rra-map">
+                                <iframe
+                                    title="Registered address on Google Maps"
+                                    src={`https://www.google.com/maps?q=${MAP_QUERY}&z=16&output=embed`}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    allowFullScreen
+                                />
+                            </div>
+                            <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rra-map-link"
+                            >
+                                Open in Google Maps ↗
+                            </a>
                         </Reveal>
                     </div>
 

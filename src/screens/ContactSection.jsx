@@ -1,17 +1,21 @@
 import React, { useRef, useState } from 'react';
-import emailjs from '@emailjs/browser';
 import Section from '../components/Section';
 import Button from '../components/Button';
 import Reveal from '../components/Reveal';
 import './Project.css';
+import LazyVideo from '../components/LazyVideo';
+
+// Inbox that receives "Get In Touch" form messages.
+// Delivered by FormSubmit (formsubmit.co): the first submission sends a one-time
+// activation email to this address — click "Activate Form" in it to start receiving messages.
+const CONTACT_TO_EMAIL = 'tradewithyathesht@gmail.com';
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_TO_EMAIL}`;
 
 const ContactSection = () => {
     const form = useRef();
     const [status, setStatus] = useState(''); // 'sending', 'success', 'error', 'validation_error'
     const [errorMessage, setErrorMessage] = useState('');
     const [phone, setPhone] = useState('');
-
-    // emailjs.init call removed as public key is now passed in send()
 
     const handlePhoneChange = (e) => {
         const value = e.target.value.replace(/\D/g, ''); // Only digits
@@ -51,47 +55,46 @@ const ContactSection = () => {
         }
 
         const formData = new FormData(form.current);
-        const templateParams = {
+        const payload = {
             name: formData.get('name'),
-            email: formData.get('email'),
+            email: formData.get('email'),       // FormSubmit uses this as Reply-To
             phone: formData.get('phone'),
             message: formData.get('message'),
+            _subject: `New website enquiry from ${formData.get('name')}`,
+            _template: 'table',
+            _captcha: 'false',
         };
 
-        console.log("Sending with params:", templateParams);
         setStatus('sending');
 
-        emailjs.send(
-            'service_z1g6456',
-            'template_l1gckjg',
-            templateParams,
-            'AnM5sj00QeqPwWPps'
-        )
-            .then(
-                (result) => {
-                    console.log('EmailJS Success Status:', result.status, result.text);
+        fetch(FORM_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+        })
+            .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && String(data.success) === 'true') {
                     setStatus('success');
                     setPhone('');
                     form.current.reset();
-                    setTimeout(() => setStatus(''), 5000);
-                },
-                (error) => {
-                    console.error('EmailJS Error Message:', error.text || error);
+                } else {
                     setStatus('error');
-                    setTimeout(() => setStatus(''), 5000);
-                },
-            );
+                }
+                setTimeout(() => setStatus(''), 5000);
+            })
+            .catch(() => {
+                setStatus('error');
+                setTimeout(() => setStatus(''), 5000);
+            });
     };
 
     return (
         <section className="contact-section-v2" id="contact">
             <div className="contact-video-overlay">
-                <video
+                <LazyVideo
                     src="/pigeon.mp4"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
+                    poster="/posters/pigeon.webp"
                     className="background-video"
                 />
                 <div className="dark-overlay"></div>

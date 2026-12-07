@@ -5,11 +5,12 @@
 .header {
     height: var(--nav-height);
     width: 100%;
-    background: rgba(255, 255, 255, 0.95);
+    /* dark theme: the site's own dark teal, same as the dark sections */
+    background: linear-gradient(90deg, var(--dark-bg), var(--dark-bg-soft));
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    border-bottom: 2px solid rgba(82, 171, 152, 0.15);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid rgba(127, 202, 184, 0.22);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -66,6 +67,68 @@
     transform: scale(1.05);
 }
 
+/* Header logo: candlesticks running behind the signature, no background box */
+.header-logo-badge {
+    position: relative;
+    height: 64px;
+    aspect-ratio: 4.6 / 1;
+    /* no isolation here: the candle video has to blend with the header behind it */
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+}
+
+.header-logo-badge:hover {
+    transform: scale(1.03);
+}
+
+.header-logo-badge-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    /* the video is candles on white: inverting turns the white black (hue-rotate keeps the
+       candles' red/green), and screen makes that black disappear into the dark header */
+    filter: invert(1) hue-rotate(180deg) contrast(1.35);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+    /* candles enter and leave softly at the left/right ends */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+.header-logo-badge-signature {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: 82%;
+    width: auto;
+    max-width: 96%;
+    z-index: 1;
+    /* thin dark halo keeps the light signature crisp where it crosses a candle */
+    filter: drop-shadow(0 0 1.5px rgba(15, 46, 54, 0.95)) drop-shadow(0 0 3px rgba(15, 46, 54, 0.7));
+}
+
+@media (max-width: 640px) {
+    .header-logo-badge {
+        height: 46px;
+    }
+}
+
+/* Signature logo is wide (~4:1), so it sits shorter than the old square-ish logo */
+.header-logo.header-logo-signature {
+    height: 60px;
+    max-width: 42vw;
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 640px) {
+    .header-logo.header-logo-signature {
+        height: 42px;
+    }
+}
+
 .nav-list {
     display: flex;
     gap: 1.5rem;
@@ -75,7 +138,7 @@
 .nav-link {
     font-weight: 500;
     font-size: var(--font-base);
-    color: var(--primary);
+    color: var(--dark-title);
     position: relative;
     padding: 0.5rem 0;
     white-space: nowrap;
@@ -94,13 +157,27 @@
     height: 2px;
     bottom: 0;
     left: 0;
-    background-color: var(--secondary);
+    background-color: var(--dark-accent);
     transition: var(--transition);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #ffffff;
 }
 
 .nav-link:hover::after,
 .nav-link.active::after {
     width: 100%;
+}
+
+a.nav-link { text-decoration: none; }
+
+/* Desktop: menu items sit centred in the space between the logo and the Login button */
+@media (min-width: 1221px) {
+    .nav { flex: 1; margin-left: 2rem; }
+    .nav-list > :first-child { margin-left: auto; }
+    .nav-list > .nav-account { margin-left: auto; }
 }
 
 /* Dropdown Styling */
@@ -203,7 +280,7 @@
 .menu-toggle .bar {
     width: 100%;
     height: 3px;
-    background-color: var(--primary);
+    background-color: var(--dark-title);
     border-radius: 10px;
     transition: var(--transition);
 }
@@ -221,8 +298,14 @@
     transform: translateY(-9px) rotate(-45deg);
 }
 
-/* Responsive Overrides */
-@media (max-width: 992px) {
+/* Laptops: tighten the menu a little so every item fits on one line */
+@media (min-width: 1221px) and (max-width: 1440px) {
+    .nav-list { gap: 1rem; }
+    .nav-link { font-size: 0.95rem; }
+}
+
+/* Responsive Overrides: below 1220px the full menu no longer fits, so it becomes the slide-in menu */
+@media (max-width: 1220px) {
     .menu-toggle {
         display: flex;
     }
@@ -234,8 +317,8 @@
         width: 80%;
         max-width: 400px;
         height: 100vh;
-        background: var(--surface);
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+        background: var(--dark-bg);
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
         padding: 100px 2rem 2rem;
         transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         z-index: 1000;
@@ -858,8 +941,24 @@
     /* Reduced bottom padding */
     position: relative;
     overflow: hidden;
-    background: #f8fafc;
-    /* Same as testimonials section */
+    /* Same as the "Beyond Courses" ecosystem section */
+    background: linear-gradient(to bottom, #f8fafc, #c8d8e4);
+}
+
+.pricing-section .section-title {
+    color: var(--primary);
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+
+.pricing-section .section-subtitle {
+    color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+    .pricing-section .section-title {
+        font-size: 1.9rem;
+    }
 }
 
 .pricing-container-v2 {
@@ -1611,7 +1710,10 @@ textarea.frosted-input-v2 {
    ========================================= */
 
 .footer-v4 {
-    background: var(--primary);
+    /* same deep-teal gradient as the Courses page hero */
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(82, 171, 152, 0.2) 0%, transparent 55%),
+        linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-bg-soft) 100%);
     color: #ffffff;
     padding: 1.5rem;
     /* Reduced padding */
@@ -1685,6 +1787,17 @@ textarea.frosted-input-v2 {
 
 .main-signature-img:hover {
     transform: scale(1.05);
+}
+
+.footer-signature-link {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+}
+
+.footer-signature-link:focus-visible {
+    outline: 2px solid var(--dark-accent);
+    outline-offset: 6px;
 }
 
 .signature-ra-tag {
@@ -1847,6 +1960,43 @@ textarea.frosted-input-v2 {
     color: #ffffff;
 }
 
+/* Zerodha call-to-action above the footer logo video */
+.footer-zerodha-heading {
+    font-size: var(--font-lg);
+    font-weight: 700;
+    color: var(--dark-title);
+    letter-spacing: 0.01em;
+    margin-bottom: 0.4rem;
+    line-height: 1.25;
+}
+
+/* "Zerodha" on its own line, a little larger */
+.footer-zerodha-name {
+    display: block;
+    font-size: 1.45em;
+    font-weight: 800;
+    color: var(--dark-accent);
+    letter-spacing: 0.02em;
+    margin-top: 0.1rem;
+}
+
+.footer-zerodha-link {
+    display: inline-block;
+    line-height: 0;
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.footer-zerodha-link:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.footer-zerodha-link:focus-visible {
+    outline: 2px solid var(--dark-accent);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
 .footer-v4-regulatory {
     text-align: center;
     font-size: 0.85rem;
@@ -1916,10 +2066,12 @@ textarea.frosted-input-v2 {
 }
 
 .footer-brand-video {
-    height: 180px;
+    /* contact details removed — the logo now uses that space */
+    height: 210px;
     width: auto;
+    max-width: 100%;
     object-fit: contain;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0;
     /* opacity: 1; */
     filter: none;
     mix-blend-mode: lighten;
@@ -2224,14 +2376,15 @@ textarea.frosted-input-v2 {
     pointer-events: none;
 }
 
-.pricing-slider-container::before {
-    left: 0;
-    background: linear-gradient(to right, #f8fafc 20%, transparent);
+/* Edge fade done with a mask so it works over the gradient background */
+.pricing-slider-container {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3vw, #000 calc(100% - 3vw), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 3vw, #000 calc(100% - 3vw), transparent 100%);
 }
 
+.pricing-slider-container::before,
 .pricing-slider-container::after {
-    right: 0;
-    background: linear-gradient(to left, #f8fafc 20%, transparent);
+    display: none;
 }
 
 /* =========================================
@@ -2704,7 +2857,8 @@ textarea.frosted-input-v2 {
 
 .qr-code-wrapper {
     width: 100%;
-    max-width: 240px;
+    /* heading removed — the QR fills the card */
+    max-width: 320px;
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -2721,6 +2875,41 @@ textarea.frosted-input-v2 {
     height: 100%;
     object-fit: contain;
     border-radius: 12px;
+}
+
+/* generated UPI QR: white quiet zone keeps it scannable */
+.qr-code-link {
+    background: #ffffff;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.qr-code-link:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 30px rgba(82, 171, 152, 0.3);
+}
+
+.qr-code-link:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.qr-code-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.qr-upi-id {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    text-align: center;
+    word-break: break-all;
+}
+
+.qr-upi-id strong {
+    color: var(--primary);
 }
 
 .qr-placeholder {
@@ -3037,6 +3226,40 @@ textarea.frosted-input-v2 {
     border-bottom-color: var(--primary);
 }
 
+/* Google Map under the registered address */
+.rra-map {
+    margin-top: 1.25rem;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(82, 171, 152, 0.25);
+    box-shadow: 0 6px 20px rgba(43, 103, 119, 0.12);
+    aspect-ratio: 16 / 10;
+    background: #eef4f6;
+}
+
+.rra-map iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.rra-map-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--secondary);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.rra-map-link:hover {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
 .rra-divider {
     height: 1px;
     background: linear-gradient(to right, transparent, rgba(82, 171, 152, 0.2), transparent);
@@ -3233,4 +3456,1334 @@ textarea.frosted-input-v2 {
         padding: 1rem 0.75rem;
         font-size: 0.85rem;
     }
+}
+/* =========================================
+   ECOSYSTEM SECTION (Beyond Courses)
+   ========================================= */
+
+.ecosystem-section {
+    background: linear-gradient(to bottom, #f8fafc, #c8d8e4);
+    padding: 3rem 0 6rem;
+}
+
+.ecosystem-section .section-title {
+    color: var(--primary);
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+
+.ecosystem-title-accent {
+    color: var(--secondary);
+}
+
+.ecosystem-section .section-subtitle {
+    color: var(--text-muted);
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.ecosystem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+}
+
+.ecosystem-reveal-wrapper {
+    display: flex;
+    height: 100%;
+}
+
+.ecosystem-card {
+    --brand: var(--secondary);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    padding: 2.5rem 1.5rem 2rem;
+    background: #ffffff;
+    border: 2.5px solid var(--secondary);
+    border-radius: 35px;
+    box-shadow: 0 10px 30px rgba(43, 103, 119, 0.1);
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ecosystem-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.ecosystem-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary);
+    box-shadow: 0 15px 45px rgba(43, 103, 119, 0.2);
+}
+
+.ecosystem-youtube { --brand: #ff0000; }
+.ecosystem-telegram { --brand: #0088cc; }
+.ecosystem-instagram { --brand: #e1306c; }
+.ecosystem-x { --brand: #1da1f2; }
+
+.ecosystem-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(82, 171, 152, 0.4);
+    margin-bottom: 1.25rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.ecosystem-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.ecosystem-card:hover .ecosystem-icon {
+    background: var(--brand);
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.ecosystem-stat {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    margin-bottom: 0.75rem;
+    border-radius: 999px;
+    background: rgba(82, 171, 152, 0.12);
+    color: var(--primary);
+    font-size: var(--font-xs);
+    font-weight: 700;
+}
+
+.ecosystem-name {
+    font-size: var(--font-xl);
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.ecosystem-tagline {
+    font-size: var(--font-sm);
+    font-weight: 600;
+    color: var(--secondary);
+    margin: 0.35rem 0 0.75rem;
+}
+
+.ecosystem-desc {
+    font-size: var(--font-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+    flex-grow: 1;
+    margin-bottom: 1.5rem;
+}
+
+.ecosystem-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: var(--font-sm);
+    transition: var(--transition);
+}
+
+.ecosystem-cta svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s ease;
+}
+
+.ecosystem-card:hover .ecosystem-cta {
+    background: var(--secondary);
+}
+
+.ecosystem-card:hover .ecosystem-cta svg {
+    transform: translateX(4px);
+}
+
+@media (max-width: 1100px) {
+    .ecosystem-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .ecosystem-section .section-title {
+        font-size: 1.9rem;
+    }
+
+    .ecosystem-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+/* =========================================
+   ALTERNATING DARK THEME
+   Applied with the `theme-dark` class on alternate landing sections.
+   Colours come from the --dark-* tokens in index.css.
+   ========================================= */
+
+.theme-dark {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(82, 171, 152, 0.12) 0%, transparent 60%),
+        linear-gradient(to bottom, var(--dark-bg), var(--dark-bg-soft)) !important;
+    color: var(--dark-title);
+}
+
+.theme-dark .section-title {
+    color: var(--dark-title) !important;
+}
+
+.theme-dark .section-subtitle {
+    color: var(--dark-accent) !important;
+}
+
+/* Why Choose Us cards */
+.theme-dark .card-white-circle {
+    background: var(--dark-surface);
+    border-color: rgba(127, 202, 184, 0.45);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.theme-dark .why-us-card:hover .card-white-circle {
+    border-color: var(--dark-accent);
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(127, 202, 184, 0.2);
+}
+
+.theme-dark .card-icon-wrapper {
+    border-color: var(--dark-bg);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+}
+
+.theme-dark .card-title {
+    color: var(--dark-title);
+}
+
+.theme-dark .card-description {
+    color: var(--dark-muted);
+}
+
+/* Testimonials */
+.theme-dark .testimonial-card {
+    background: var(--dark-surface);
+    border-color: rgba(127, 202, 184, 0.2);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.theme-dark .testimonials-slider-container::before {
+    background: linear-gradient(to right, var(--dark-bg), transparent);
+}
+
+.theme-dark .testimonials-slider-container::after {
+    background: linear-gradient(to left, var(--dark-bg), transparent);
+}
+
+/* =========================================
+   PRICING CARDS — matched to the "Beyond Courses" ecosystem cards
+   ========================================= */
+
+.pricing-section .pricing-card-v2 {
+    background: #ffffff;
+    border: 2.5px solid var(--secondary);
+    border-radius: 35px;
+    box-shadow: 0 10px 30px rgba(43, 103, 119, 0.1);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.pricing-section .pricing-card-v2:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary);
+    box-shadow: 0 15px 45px rgba(43, 103, 119, 0.2);
+}
+
+.pricing-section .pricing-card-header-v2 {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+}
+
+.pricing-section .feature-icon {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: 0 6px 16px rgba(82, 171, 152, 0.4);
+}
+
+.pricing-section .feature-text strong {
+    color: var(--primary);
+}
+
+.pricing-section .pricing-divider {
+    background: linear-gradient(90deg, transparent, rgba(82, 171, 152, 0.45), transparent);
+}
+
+.pricing-section .pricing-medium {
+    background: rgba(82, 171, 152, 0.12);
+    border: 1px solid rgba(82, 171, 152, 0.25);
+    color: var(--primary);
+}
+
+.pricing-section .pricing-btn-v2 {
+    background: var(--primary) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 10px 24px -8px rgba(43, 103, 119, 0.45) !important;
+}
+
+.pricing-section .pricing-btn-v2:hover {
+    background: var(--secondary) !important;
+    box-shadow: 0 14px 30px -8px rgba(82, 171, 152, 0.55) !important;
+}
+
+/* =========================================
+   PRICING — compact cards so all three fit on the page
+   ========================================= */
+.pricing-section .pricing-grid-v2 {
+    gap: 1.25rem;
+    padding: 2.5rem 1rem 2.5rem;
+}
+
+.pricing-section .pricing-grid-v2 > div {
+    flex: 0 0 350px;
+}
+
+/* centre the row when it fits; still scrolls cleanly on narrow screens */
+.pricing-section .pricing-grid-v2 > div:first-child { margin-left: auto; }
+.pricing-section .pricing-grid-v2 > div:last-child { margin-right: auto; }
+
+.pricing-section .pricing-card-v2 {
+    max-width: 350px;
+    padding-bottom: 1.5rem;
+    border-radius: 28px;
+}
+
+.pricing-section .pricing-card-header-v2 {
+    padding: 1.75rem 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border-top-left-radius: 25px;
+    border-top-right-radius: 25px;
+}
+
+.pricing-section .exclusive-badge {
+    padding: 0.45rem 1.4rem;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.pricing-section .pricing-price-v2 {
+    font-size: 2.1rem;
+}
+
+.pricing-section .pricing-price-v2 span {
+    font-size: 1.05rem;
+}
+
+.pricing-section .pricing-divider {
+    margin: 1.25rem 0;
+}
+
+.pricing-section .pricing-features-v2 {
+    padding: 0 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.pricing-section .pricing-features-v2 li {
+    gap: 0.9rem;
+    margin-bottom: 0.35rem;
+    padding: 0.35rem;
+}
+
+.pricing-section .feature-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 0.85rem;
+}
+
+.pricing-section .feature-text strong {
+    font-size: 1rem;
+}
+
+.pricing-section .pricing-medium {
+    margin: 0 1.5rem 1.25rem;
+    padding: 0.85rem;
+    font-size: 0.9rem;
+    border-radius: 16px;
+}
+
+.pricing-section .pricing-btn-v2 {
+    font-size: 1.05rem !important;
+    padding: 1.05rem !important;
+}
+
+.pricing-section .lp-ribbon {
+    top: 30px;
+    right: -54px;
+    width: 200px;              /* room for "Most complete" */
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+}
+
+@media (max-width: 600px) {
+    .pricing-section .pricing-grid-v2 > div {
+        flex: 0 0 85vw;
+    }
+}
+
+/* =========================================
+   PRICING — 3D flip cards
+   ========================================= */
+.pf-flip {
+    perspective: 1600px;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    cursor: pointer;
+}
+
+.pf-inner {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+    .pf-flip:hover .pf-inner { transform: rotateY(180deg); }
+}
+
+.pf-flip:focus-visible .pf-inner,
+.pf-flip:has(:focus-visible) .pf-inner,
+.pf-flip.is-flipped .pf-inner {
+    transform: rotateY(180deg);
+}
+
+.pf-face {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* the front reuses the existing card look, minus its own float/hover motion */
+.pricing-section .pf-front.pricing-card-v2 {
+    animation: none;
+    transform: none;
+    height: 100%;
+    max-width: none;
+}
+
+.pricing-section .pf-flip:hover .pf-front.pricing-card-v2 {
+    transform: none;
+}
+
+.pf-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary);
+}
+
+.pf-hint svg {
+    width: 15px;
+    height: 15px;
+    animation: pf-spin 2.6s ease-in-out infinite;
+}
+
+@keyframes pf-spin {
+    0%, 60% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.pf-hint-tap { display: none; }
+
+@media (hover: none) {
+    .pf-hint-hover { display: none; }
+    .pf-hint-tap { display: inline; }
+}
+
+/* back face */
+.pf-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 2rem 1.5rem 1.5rem;
+    border-radius: 28px;
+    color: var(--dark-muted);
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(82, 171, 152, 0.28) 0%, transparent 55%),
+        linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-bg-soft) 100%);
+    border: 2.5px solid var(--secondary);
+    box-shadow: 0 16px 40px rgba(15, 46, 54, 0.3);
+}
+
+.pf-back-orb {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -90px;
+    bottom: -90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(127, 202, 184, 0.25), transparent 70%);
+    pointer-events: none;
+}
+
+.pf-back-badge {
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dark-accent);
+    background: rgba(127, 202, 184, 0.12);
+    border: 1px solid rgba(127, 202, 184, 0.35);
+}
+
+.pf-back-price {
+    margin-top: 1rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.pf-back-sub {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--dark-muted);
+}
+
+.pf-back-list {
+    list-style: none;
+    width: 100%;
+    margin: 1.25rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.pf-back-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(127, 202, 184, 0.16);
+    text-align: left;
+}
+
+.pf-back-list span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dark-accent);
+}
+
+.pf-back-list strong {
+    font-size: 0.92rem;
+    color: #ffffff;
+    text-align: right;
+}
+
+.pricing-section .pf-cta {
+    margin-top: auto;
+    width: 100% !important;
+    background: linear-gradient(135deg, var(--secondary), var(--dark-accent)) !important;
+    color: var(--dark-bg) !important;
+}
+
+.pricing-section .pf-cta:hover {
+    filter: brightness(1.08);
+}
+
+.pf-back-note {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--dark-muted);
+}
+
+/* reveal wrapper must stretch for equal-height flips */
+.pricing-section .pricing-grid-v2 > div > .pf-flip {
+    display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-inner { transition: none; }
+    .pf-hint svg { animation: none; }
+}
+
+/* =========================================
+   PRICING — eye-catching extras
+   ========================================= */
+@property --pf-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+/* glow halo behind each card */
+.pf-flip {
+    position: relative;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-flip::before {
+    content: "";
+    position: absolute;
+    inset: 8% 6% -4%;
+    z-index: -1;
+    border-radius: 40px;
+    background: radial-gradient(ellipse at center, rgba(82, 171, 152, 0.45), transparent 70%);
+    filter: blur(28px);
+    opacity: 0.45;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.pf-flip:hover::before {
+    opacity: 0.95;
+    transform: scale(1.06);
+}
+
+/* Best Value: a touch bigger + golden glow */
+.pf-flip.pf-best {
+    transform: scale(1.035);
+}
+
+.pf-flip.pf-best::before {
+    background: radial-gradient(ellipse at center, rgba(246, 213, 142, 0.55), rgba(82, 171, 152, 0.25) 55%, transparent 75%);
+}
+
+/* rotating light border on both faces */
+.pf-front {
+    position: relative;
+    isolation: isolate;
+}
+
+.pf-back {
+    isolation: isolate;   /* stays position: absolute (set above) so it sits behind the front */
+}
+
+.pf-front::before,
+.pf-back::before {
+    content: "";
+    position: absolute;
+    inset: -2.5px;
+    z-index: 4;
+    padding: 2.5px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--pf-angle),
+            transparent 0deg 250deg,
+            rgba(127, 202, 184, 0.2) 270deg,
+            #7fcab8 310deg,
+            #e3eff2 330deg,
+            #52ab98 350deg,
+            transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: pf-orbit 4.5s linear infinite;
+    pointer-events: none;
+}
+
+.pf-best .pf-front::before,
+.pf-best .pf-back::before {
+    background: conic-gradient(from var(--pf-angle),
+            transparent 0deg 230deg,
+            rgba(246, 213, 142, 0.3) 260deg,
+            #f6d58e 300deg,
+            #fff3d6 325deg,
+            #c9a24d 350deg,
+            transparent 360deg);
+}
+
+@keyframes pf-orbit {
+    to { --pf-angle: 360deg; }
+}
+
+.pricing-section .pf-best .pf-front.pricing-card-v2 {
+    border-color: #c9a24d;
+}
+
+/* header: slow gradient drift + periodic light streak */
+.pricing-section .pf-front .pricing-card-header-v2 {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, var(--primary) 0%, #2f7d80 35%, var(--secondary) 70%, var(--primary) 100%);
+    background-size: 220% 220%;
+    animation: pf-drift 9s ease-in-out infinite alternate;
+}
+
+.pricing-section .pf-front .pricing-card-header-v2::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -60%;
+    width: 40%;
+    transform: rotate(20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    animation: pf-streak 5.5s ease-in-out infinite;
+}
+
+@keyframes pf-drift {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+}
+
+@keyframes pf-streak {
+    0%, 55% { left: -60%; }
+    85%, 100% { left: 140%; }
+}
+
+/* serif price */
+.pricing-section .pf-front .pricing-price-v2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    font-size: 2.4rem;
+    letter-spacing: 0.01em;
+    text-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.pf-rupee {
+    font-size: 0.55em;
+    margin-right: 0.08em;
+    vertical-align: 0.55em;
+    opacity: 0.85;
+}
+
+.pricing-section .pf-front .pricing-price-v2 span {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+}
+
+/* feature rows */
+.pricing-section .pf-front .pricing-features-v2 li {
+    border-radius: 12px;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.pricing-section .pf-front .pricing-features-v2 li:hover {
+    background: rgba(82, 171, 152, 0.08);
+    transform: translateX(4px);
+}
+
+.pricing-section .pf-front .feature-icon {
+    box-shadow: 0 0 0 3px rgba(82, 171, 152, 0.18), 0 5px 12px rgba(82, 171, 152, 0.35);
+}
+
+/* back face: faint moving sheen */
+.pf-back::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(115deg, transparent 40%, rgba(127, 202, 184, 0.08) 50%, transparent 60%);
+    background-size: 250% 100%;
+    animation: pf-sheen 6s linear infinite;
+    pointer-events: none;
+}
+
+.pf-back > *:not(.pf-back-orb) {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes pf-sheen {
+    from { background-position: 150% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (max-width: 600px) {
+    .pf-flip.pf-best { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-front::before,
+    .pf-back::before,
+    .pf-back::after,
+    .pricing-section .pf-front .pricing-card-header-v2,
+    .pricing-section .pf-front .pricing-card-header-v2::after {
+        animation: none;
+    }
+}
+
+/* Pricing: slightly larger cards with a bit more spacing (3 × 370px + 2 × 2rem ≈ 1,174px fits the row) */
+.pricing-section .pricing-grid-v2 {
+    gap: 2rem;
+    padding: 3rem 1rem 3rem;
+}
+
+.pricing-section .pricing-grid-v2 > div {
+    flex: 0 0 370px;
+}
+
+.pricing-section .pricing-card-v2 {
+    max-width: 370px;
+}
+
+.pricing-section .pf-front .pricing-card-header-v2 {
+    padding: 2rem 1.35rem 1.7rem;
+}
+
+.pricing-section .pf-front .pricing-price-v2 {
+    font-size: 2.55rem;
+}
+
+.pricing-section .pf-front .pricing-features-v2 {
+    padding: 0 1.75rem;
+}
+
+.pricing-section .pf-front .pricing-features-v2 li {
+    margin-bottom: 0.45rem;
+}
+
+.pf-back {
+    padding: 2.25rem 1.75rem 1.75rem;
+}
+
+@media (max-width: 1280px) and (min-width: 601px) {
+    /* narrower screens: keep them comfortably sized and let the row scroll if needed */
+    .pricing-section .pricing-grid-v2 > div { flex-basis: 340px; }
+    .pricing-section .pricing-grid-v2 { gap: 1.5rem; }
+}
+
+/* =========================================
+   FOOTER — classy treatment
+   ========================================= */
+.ft-classy {
+    position: relative;
+    padding-top: 2.75rem;
+    border-top: none;
+}
+
+/* gold hairline + diamond ornament across the top */
+.ft-ornament {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 185, 104, 0.25) 15%, #d9b968 50%, rgba(217, 185, 104, 0.25) 85%, transparent);
+}
+
+.ft-ornament span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1;
+    color: #d9b968;
+    background: var(--dark-bg);
+}
+
+/* serif headings with a short gold rule */
+.ft-classy .footer-zerodha-heading,
+.ft-classy .social-heading-v4 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dark-title);
+}
+
+.ft-classy .social-heading-v4::after,
+.ft-classy .footer-zerodha-heading::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 1.5px;
+    margin: 0.55rem auto 0;
+    background: linear-gradient(90deg, transparent, #d9b968, transparent);
+}
+
+.ft-classy .footer-zerodha-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+}
+
+/* SEBI reg. no. as a gold-edged badge */
+.ft-classy .footer-reg-info-v4 {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(217, 185, 104, 0.55);
+    background: rgba(217, 185, 104, 0.07);
+    color: #f2dfae;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* social icons: gold-ringed outlines, brand colour on hover */
+.ft-classy .social-pills-v4 .ft-social {
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    color: #e3eff2;
+    border: 1px solid rgba(217, 185, 104, 0.55);
+    box-shadow: inset 0 0 0 3px rgba(15, 46, 54, 0.6);
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.ft-classy .social-pills-v4 .ft-social svg {
+    width: 17px;
+    height: 17px;
+}
+
+.ft-classy .social-pills-v4 .ft-social:hover {
+    transform: translateY(-4px);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+}
+
+.ft-classy .pill-youtube.ft-social:hover { background: #ff0000; }
+.ft-classy .pill-telegram.ft-social:hover { background: #0088cc; }
+.ft-classy .pill-instagram.ft-social:hover { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.ft-classy .pill-x.ft-social:hover { background: #1da1f2; }
+
+/* divider becomes a gold hairline */
+.ft-classy .footer-v4-hr {
+    border-top: 1px solid transparent;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(217, 185, 104, 0.4), transparent);
+    margin: 1.5rem 0 1.25rem;
+}
+
+/* legal links: small caps with gold dot separators */
+.ft-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem 0;
+}
+
+.ft-legal .ft-link {
+    position: relative;
+    padding: 0.2rem 0.9rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--dark-muted);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.ft-legal .ft-link + .ft-link::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: #c9a24d;
+}
+
+.ft-legal .ft-link::after {
+    content: "";
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: -1px;
+    height: 1px;
+    background: #d9b968;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.ft-legal .ft-link:hover {
+    color: #ffffff;
+}
+
+.ft-legal .ft-link:hover::after {
+    transform: scaleX(1);
+}
+
+/* compliance text in a refined panel (text unchanged) */
+.ft-reg {
+    max-width: 920px;
+    margin: 1.5rem auto 1.25rem;
+    padding: 1.4rem 1.75rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(127, 202, 184, 0.14);
+    border-top: 1px solid rgba(217, 185, 104, 0.45);
+}
+
+.ft-reg .v4-compliance {
+    font-weight: 600;
+    color: var(--dark-title);
+    letter-spacing: 0.01em;
+}
+
+.ft-reg .v4-disclaimer {
+    color: var(--dark-muted);
+    font-size: 0.82rem;
+    line-height: 1.7;
+}
+
+.ft-reg .v4-disclaimer strong {
+    color: #f2dfae;
+}
+
+/* bottom bar */
+.ft-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(127, 202, 184, 0.12);
+}
+
+.ft-bottom p {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 0.92rem;
+    color: var(--dark-muted);
+    letter-spacing: 0.02em;
+}
+
+.ft-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid rgba(217, 185, 104, 0.5);
+    color: #f2dfae;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.ft-top span {
+    transition: transform 0.3s ease;
+}
+
+.ft-top:hover {
+    background: #d9b968;
+    color: var(--dark-bg);
+}
+
+.ft-top:hover span {
+    transform: translateY(-3px);
+}
+
+@media (max-width: 640px) {
+    .ft-bottom {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .ft-reg {
+        padding: 1.15rem 1rem;
+    }
+
+    .ft-legal .ft-link {
+        padding: 0.2rem 0.65rem;
+    }
+}
+
+/* Footer: Zerodha block sized to sit in line with the signature & social columns */
+.ft-classy .footer-v4-main {
+    align-items: center;
+}
+
+.ft-classy .footer-zerodha-heading {
+    font-size: 1.1rem;
+    line-height: 1.25;
+    margin-bottom: 0.35rem;
+}
+
+.ft-classy .footer-zerodha-name {
+    font-size: 1.2em;
+    margin-top: 0;
+}
+
+.ft-classy .footer-zerodha-heading::after {
+    margin-top: 0.4rem;
+}
+
+.ft-classy .footer-brand-video {
+    height: 130px;
+}
+
+.ft-classy .footer-logo-brand-group {
+    margin-bottom: 0;
+}
+
+/* Footer: "Open an account with Zerodha" — one line, matched to "Connect With Us" */
+.ft-classy .footer-zerodha-heading {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    margin: 0 0 0.9rem;
+}
+
+.ft-classy .footer-zerodha-name {
+    display: inline;
+    font-size: 1em;
+    font-weight: 600;
+    margin: 0 0 0 0.25em;
+    letter-spacing: 0.01em;
+    color: #f2dfae;
+}
+
+.ft-classy .footer-zerodha-heading::after,
+.ft-classy .social-heading-v4::after {
+    margin-top: 0.55rem;
+}
+
+.ft-classy .social-heading-v4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+@media (max-width: 380px) {
+    .ft-classy .footer-zerodha-heading { white-space: normal; }
+}
+
+/* Footer: headings matched in case and aligned on the same line */
+.ft-classy .footer-v4-main {
+    align-items: flex-start;
+}
+
+.ft-classy .signature-col {
+    align-self: center;
+}
+
+.ft-classy .social-heading-v4 {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    margin: 0 0 0.9rem;
+}
+
+.ft-classy .footer-brand-text-block,
+.ft-classy .social-col-v4 {
+    padding-top: 0.25rem;
+}
+
+/* Footer: quiz teaser card under "Connect With Us" */
+.ft-quiz {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    margin-top: 1.4rem;
+    padding: 1rem 1.1rem 1.05rem;
+    border-radius: 16px;
+    text-align: right;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(201, 162, 77, 0.45);
+    overflow: hidden;
+}
+.ft-quiz-candles { position: absolute; left: 16px; top: 16px; display: flex; align-items: flex-end; gap: 4px; opacity: 0.55; }
+.ft-quiz-candles i { width: 5px; border-radius: 1px; background: #7fcab8; animation: ft-candle 2.4s ease-in-out infinite; }
+.ft-quiz-candles i:nth-child(1) { height: 10px; }
+.ft-quiz-candles i:nth-child(2) { height: 16px; background: #e8807f; animation-delay: 0.3s; }
+.ft-quiz-candles i:nth-child(3) { height: 20px; animation-delay: 0.6s; }
+.ft-quiz-candles i:nth-child(4) { height: 28px; animation-delay: 0.9s; }
+@keyframes ft-candle { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.7); } }
+.ft-quiz-kicker { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #d9b968; }
+.ft-quiz-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.08rem; color: var(--dark-title, #e3eff2); }
+.ft-quiz-title em { font-style: italic; color: #f2dfae; }
+.ft-quiz-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; margin-top: 0.4rem; }
+.ft-quiz-btns button {
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #0f2e36;
+    background: linear-gradient(90deg, #f6d58e, #fff3d6 50%, #d9b968);
+    border: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ft-quiz-btns button + button { color: #f2dfae; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(217, 185, 104, 0.7); }
+.ft-quiz-btns button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); }
+.ft-quiz-btns button + button:hover { box-shadow: inset 0 0 0 1.5px #d9b968, 0 8px 18px rgba(0, 0, 0, 0.25); }
+
+@media (max-width: 900px) {
+    .ft-quiz { align-items: center; text-align: center; margin-left: auto; margin-right: 0; max-width: 340px; }
+    .ft-quiz-btns { justify-content: center; }
+    .ft-quiz-candles { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ft-quiz-candles i { animation: none; } }
+
+/* =========================================
+   "What You Get Here" icons: drawn line-art, each with a gentle loop
+   ========================================= */
+.wu-icon {
+    position: absolute;
+    inset: 13px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6f3f0 70%, #d4ebe6 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 4px 14px rgba(15, 46, 54, 0.18);
+}
+
+.wu-svg {
+    width: 50px;
+    height: 50px;
+    overflow: visible;
+}
+
+.wu-svg g,
+.wu-svg path,
+.wu-svg circle {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* lines that draw themselves, hold, then reset */
+.wu-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: wu-draw 3.6s ease-in-out infinite;
+}
+
+@keyframes wu-draw {
+    0%, 8% { stroke-dashoffset: 1; }
+    40%, 85% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+}
+
+/* 1. lens scans the sheet */
+.wu-scan .wu-lens { animation: wu-scan 4s ease-in-out infinite; }
+@keyframes wu-scan {
+    0%, 100% { transform: translate(0, 0); }
+    30% { transform: translate(-9px, -11px); }
+    60% { transform: translate(-3px, -4px); }
+}
+
+/* 2. the "why?" bubble pops */
+.wu-ask .wu-bubble { animation: wu-pop 3.6s ease-in-out infinite; }
+@keyframes wu-pop {
+    0%, 60%, 100% { transform: scale(1); }
+    70% { transform: scale(1.18); }
+    80% { transform: scale(0.96); }
+}
+
+/* 3. shield breathes while the check draws */
+.wu-guard .wu-shield { animation: wu-breathe 3.6s ease-in-out infinite; }
+@keyframes wu-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* 4. sound waves flicker, then the slash cuts through */
+.wu-mute .wu-waves { animation: wu-waves 3.6s ease-in-out infinite; }
+@keyframes wu-waves {
+    0%, 30% { opacity: 1; }
+    45%, 90% { opacity: 0.15; }
+    100% { opacity: 1; }
+}
+
+/* 5. the bulb lights up */
+.wu-bright .wu-bulb-glow { animation: wu-glow 2.8s ease-in-out infinite; }
+@keyframes wu-glow {
+    0%, 100% { opacity: 0; transform: scale(0.7); }
+    50% { opacity: 0.35; transform: scale(1.15); }
+}
+
+/* 6. the arrow climbs as the steps draw */
+.wu-climb .wu-arrow { animation: wu-climb 3.6s ease-in-out infinite; }
+@keyframes wu-climb {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(3px, -3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wu-svg *, .wu-draw { animation: none !important; }
+    .wu-draw { stroke-dashoffset: 0; }
+    .wu-bulb-glow { opacity: 0.25; }
+}
+
+/* =========================================
+   PRICING — tier plans (Core / Pro / Elite): tagline, "Everything in…, plus:", readable feature lines
+   ========================================= */
+.pf-tagline {
+    margin: 0.9rem auto 0;
+    max-width: 260px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.45;
+}
+
+.pf-includes {
+    margin: 0 1.5rem 0.4rem;
+    padding: 0 0.35rem;
+    color: var(--secondary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pricing-section .pf-features li {
+    align-items: flex-start;
+}
+
+.pricing-section .pf-features .feature-icon {
+    flex: none;
+    margin-top: 0.1rem;
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+}
+
+.pricing-section .pf-features .feature-text {
+    color: #3d5a66;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
 }

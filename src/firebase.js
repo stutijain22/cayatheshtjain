@@ -1,12 +1,24 @@
 import { initializeApp } from 'firebase/app';
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
+import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 import { firebaseConfig, VAPID_KEY } from './firebase-config';
 
 const app = initializeApp(firebaseConfig);
-const messaging = getMessaging(app);
+
+// Push messaging is not available everywhere (e.g. Safari on iPhone outside a home-screen app, or the
+// build step that pre-renders pages). Start it only where it is supported, so it can never crash the site.
+let messagingPromise;
+const getMessagingSafe = () => {
+    if (!messagingPromise) {
+        messagingPromise = (typeof window === 'undefined' ? Promise.resolve(false) : isSupported())
+            .then((ok) => (ok ? getMessaging(app) : null))
+            .catch(() => null);
+    }
+    return messagingPromise;
+};
 
 export const requestForToken = () => {
-    return getToken(messaging, { vapidKey: VAPID_KEY })
+    return getMessagingSafe()
+        .then((messaging) => (messaging ? getToken(messaging, { vapidKey: VAPID_KEY }) : null))
         .then((currentToken) => {
             if (currentToken) {
                 console.log('Current token for client: ', currentToken);
@@ -23,8 +35,11 @@ export const requestForToken = () => {
 
 export const onMessageListener = () =>
     new Promise((resolve) => {
-        onMessage(messaging, (payload) => {
-            console.log('Message received: ', payload);
-            resolve(payload);
+        getMessagingSafe().then((messaging) => {
+            if (!messaging) return;
+            onMessage(messaging, (payload) => {
+                console.log('Message received: ', payload);
+                resolve(payload);
+            });
         });
     });

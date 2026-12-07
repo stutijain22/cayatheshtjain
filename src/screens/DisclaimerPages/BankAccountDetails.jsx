@@ -1,6 +1,14 @@
 import React from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import Reveal from '../../components/Reveal';
 import '../Project.css';
+
+// ---- UPI payment settings ----
+// Put your UPI ID here (e.g. 'yathesht@hdfcbank'). The QR code and the tap-to-pay link
+// are generated from it automatically. Leave empty to show a "coming soon" placeholder.
+const UPI_ID = 'cayathesht@okhdfcbank';
+const UPI_NAME = 'Yathesht Jain';
+const UPI_LINK = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;
 
 const BankAccountDetails = () => {
     return (
@@ -11,7 +19,6 @@ const BankAccountDetails = () => {
                 <Reveal direction="up" className="disclaimer-reveal">
                     <div className="bank-account-header">
                         <h1 className="bank-account-title">Bank Account Details</h1>
-                        <p className="bank-account-subtitle">For Direct Bank Transfers</p>
                     </div>
                 </Reveal>
 
@@ -30,7 +37,7 @@ const BankAccountDetails = () => {
                             <Reveal direction="up" delay={0.3} className="disclaimer-reveal">
                                 <div className="bank-detail-item">
                                     <span className="detail-label">Bank Name</span>
-                                    <span className="detail-value">HDFC BANK</span>
+                                    <span className="detail-value">BANK OF INDIA</span>
                                 </div>
                             </Reveal>
                             <div className="bank-detail-divider"></div>
@@ -38,7 +45,7 @@ const BankAccountDetails = () => {
                             <Reveal direction="up" delay={0.4} className="disclaimer-reveal">
                                 <div className="bank-detail-item">
                                     <span className="detail-label">Account Number</span>
-                                    <span className="detail-value">3747234723</span>
+                                    <span className="detail-value">661310310000006</span>
                                 </div>
                             </Reveal>
                             <div className="bank-detail-divider"></div>
@@ -54,7 +61,7 @@ const BankAccountDetails = () => {
                             <Reveal direction="up" delay={0.6} className="disclaimer-reveal">
                                 <div className="bank-detail-item">
                                     <span className="detail-label">IFSC Code</span>
-                                    <span className="detail-value">HHHHHHH2W32</span>
+                                    <span className="detail-value">BKID0006613</span>
                                 </div>
                             </Reveal>
                             <div className="bank-detail-divider"></div>
@@ -68,31 +75,35 @@ const BankAccountDetails = () => {
                         </div>
                     </div>
 
-                    {/* QR Code Card - We can keep the whole card animating here as it's a single unit */}
+                    {/* UPI QR card: scan on desktop, tap on mobile to open a UPI app */}
                     <div className="qr-code-card">
                         <Reveal direction="up" delay={0.8} className="disclaimer-reveal">
-                            <div className="qr-card-header">
-                                <h3>Scan to Pay</h3>
-                                <p>Use any UPI app to scan</p>
-                            </div>
-                        </Reveal>
-                        <Reveal direction="up" delay={1.0} className="disclaimer-reveal">
-                            <div className="qr-code-wrapper">
-                                <img
-                                    src="/payment-qr.png"
-                                    alt="Payment QR Code"
-                                    className="qr-code-image"
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                        e.target.nextSibling.style.display = 'flex';
-                                    }}
-                                />
-                                <div className="qr-placeholder" style={{ display: 'none' }}>
-                                    <div className="qr-placeholder-icon">📱</div>
-                                    <p>QR Code</p>
+                            {UPI_ID ? (
+                                <a href={UPI_LINK} className="qr-code-wrapper qr-code-link" aria-label={`Pay ${UPI_NAME} via UPI`}>
+                                    <QRCodeSVG
+                                        value={UPI_LINK}
+                                        size={512}
+                                        level="M"
+                                        marginSize={0}
+                                        fgColor="#173f4a"
+                                        bgColor="#ffffff"
+                                        className="qr-code-svg"
+                                    />
+                                </a>
+                            ) : (
+                                <div className="qr-code-wrapper">
+                                    <div className="qr-placeholder">
+                                        <div className="qr-placeholder-icon">📱</div>
+                                        <p>UPI QR coming soon</p>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </Reveal>
+                        {UPI_ID && (
+                            <Reveal direction="up" delay={1.0} className="disclaimer-reveal">
+                                <p className="qr-upi-id">UPI ID: <strong>{UPI_ID}</strong></p>
+                            </Reveal>
+                        )}
                     </div>
                 </div>
 
@@ -119,8 +130,8 @@ const BankAccountDetails = () => {
                                 <h3>Before Making Payment</h3>
                                 <p>
                                     Please contact me at{' '}
-                                    <a href="mailto:support@yatheshtjain.com" className="email-link">
-                                        support@yatheshtjain.com
+                                    <a href="mailto:cayathesht@gmail.com" className="email-link">
+                                        cayathesht@gmail.com
                                     </a>
                                     {' '}before making any direct bank transfers.
                                 </p>

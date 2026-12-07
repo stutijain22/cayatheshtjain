@@ -10,7 +10,6 @@ const sections = ['home', 'know-your-ra', 'why-us', 'pricing', 'courses', 'faqs'
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('home');
-    const [isDisclaimersOpen, setIsDisclaimersOpen] = useState(false);
     const [user, setUser] = useState(null);
     const navigate = useNavigate();
     const location = useLocation();
@@ -38,16 +37,6 @@ const Header = () => {
     };
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-    const toggleDisclaimers = (e) => {
-        if (e && e.stopPropagation) e.stopPropagation();
-
-        // If we are opening the dropdown, scroll to top first
-        if (!isDisclaimersOpen) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        setIsDisclaimersOpen(!isDisclaimersOpen);
-    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -89,18 +78,6 @@ const Header = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, [location.pathname, activeSection]);
 
-    // Close dropdown when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (isDisclaimersOpen && !event.target.closest('.dropdown-item')) {
-                setIsDisclaimersOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isDisclaimersOpen]);
-
     const scrollToSection = (sectionId) => {
         if (location.pathname !== '/') {
             navigate('/', { state: { scrollTo: sectionId } });
@@ -112,7 +89,6 @@ const Header = () => {
             }
         }
         setIsMenuOpen(false);
-        setIsDisclaimersOpen(false); // Close dropdown on section click
     };
 
     // Handle scrolling when navigating from other pages
@@ -135,96 +111,65 @@ const Header = () => {
         <header className="header">
             <div className="header-container">
                 <div className="logo-container" onClick={() => scrollToSection('home')} style={{ cursor: 'pointer' }}>
-                    <img src="/headerLogoImage.jpg" alt="CA Yathesht Jain" className="header-logo" />
+                    <div className="header-logo-badge">
+                        <video
+                            className="header-logo-badge-video"
+                            src="/headerLogoVideo.mp4"
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            aria-hidden="true"
+                        />
+                        <img src="/signature-light.svg" alt="CA Yathesht Jain — Research Analyst" className="header-logo-badge-signature" />
+                    </div>
                 </div>
 
                 <nav className={`nav ${isMenuOpen ? 'nav-open' : ''}`}>
                     <ul className="nav-list">
                         {/* Main Navigation Items */}
                         {[
-                            { id: 'home', label: 'Home' },
-                            { id: 'know-your-ra', label: 'Know Your RA' },
-                            { id: 'pricing', label: 'Pricing' },
-                            { id: 'courses', label: 'Courses' },
-                            { id: 'faqs', label: 'FAQs' }
-                        ].map((item) => (
-                            <li className="nav-item" key={item.id}>
-                                <span
-                                    className={`nav-link ${activeSection === item.id && !isDisclaimersOpen ? 'active' : ''}`}
-                                    onClick={() => scrollToSection(item.id)}
-                                >
-                                    {item.label}
-                                </span>
-                            </li>
-                        ))}
-
-                        {/* Disclaimers Dropdown (Dynamic) */}
-                        <li className="nav-item dropdown-item">
-                            <div
-                                className={`nav-link dropdown-toggle ${isDisclaimersOpen ? 'active' : ''}`}
-                                onClick={(e) => toggleDisclaimers(e)}
-                                style={{ cursor: 'pointer', userSelect: 'none' }}
-                                role="button"
-                                tabIndex={0}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        toggleDisclaimers();
-                                    }
-                                }}
-                            >
-                                Disclaimers
-                                <span className={`dropdown-arrow ${isDisclaimersOpen ? 'open' : ''}`} style={{ fontSize: '1.4rem', marginLeft: '0.4rem' }}>▾</span>
-                            </div>
-                            {isDisclaimersOpen && (
-                                <div className="dropdown-menu" onClick={(e) => e.stopPropagation()}>
-                                    {[
-                                        { to: '/bank-account-details', label: 'Bank Account Details' },
-                                        { to: '/registered-research-analyst', label: 'Registered Research Analyst' },
-                                        { to: '/code-of-conduct', label: 'Code of Conduct' },
-                                        { to: '/complaints-data', label: 'Complaints Data' },
-                                        { to: '/escalation-matrix', label: 'Escalation Matrix' },
-                                        { to: '/general-disclaimer', label: 'General Disclaimer' },
-                                        { to: '/investor-charter', label: 'Investor Charter' },
-                                        { to: '/privacy-policy', label: 'Privacy Policy' },
-                                        { to: '/standard-disclosures', label: 'Standard Disclosures' },
-                                        { to: '/grievance-redressal', label: 'Grievance Redressal' },
-                                        { to: '/terms-of-use', label: 'Terms of Use' },
-                                        { to: '/refund', label: 'Refund' },
-                                        { to: '/mitc', label: 'Most Important Terms & Conditions' }
-                                    ].map((link, index, array) => (
-                                        <React.Fragment key={link.to}>
-                                            <Link
-                                                to={link.to}
-                                                className="dropdown-link"
-                                                onClick={() => setIsDisclaimersOpen(false)}
-                                            >
-                                                {link.label}
-                                            </Link>
-                                            {index < array.length - 1 && <div className="dropdown-divider"></div>}
-                                        </React.Fragment>
-                                    ))}
-                                </div>
-                            )}
-                        </li>
-
-                        <li className="nav-item">
-                            <span
-                                className={`nav-link ${activeSection === 'contact' && !isDisclaimersOpen ? 'active' : ''}`}
-                                onClick={() => scrollToSection('contact')}
-                            >
-                                Contact
-                            </span>
-                        </li>
+                            { id: 'know-your-ra', label: 'Know Your RA', to: '/know-your-ra' },
+                            { id: 'pricing', label: 'Plans' },
+                            { id: 'courses', label: 'Courses', to: '/courses' },
+                            { id: 'blog', label: 'Blog', to: '/blog' },
+                            { id: 'tools', label: 'Free Tools', to: '/tools' }
+                        ].map((item) => {
+                            const isActive = item.to
+                                ? location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+                                : location.pathname === '/' && activeSection === item.id;
+                            const cls = `nav-link ${isActive ? 'active' : ''}`;
+                            return (
+                                <li className="nav-item" key={item.id}>
+                                    {item.to ? (
+                                        // A real link (search engines follow these; plain clickable text they don't)
+                                        <Link
+                                            to={item.to}
+                                            className={cls}
+                                            onClick={() => {
+                                                window.scrollTo({ top: 0 });
+                                                setIsMenuOpen(false);
+                                            }}
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    ) : (
+                                        <span className={cls} onClick={() => scrollToSection(item.id)}>
+                                            {item.label}
+                                        </span>
+                                    )}
+                                </li>
+                            );
+                        })}
 
                         {user ? (
-                            <li className="nav-item">
+                            <li className="nav-item nav-account">
                                 <Button variant="primary" className="logout-btn" onClick={handleLogout}>
                                     Logout ({user.name.split(' ')[0]})
                                 </Button>
                             </li>
                         ) : (
-                            <Link to="/auth" className="login-btn-link" onClick={() => setIsMenuOpen(false)}>
+                            <Link to="/auth" className="login-btn-link nav-account" onClick={() => setIsMenuOpen(false)}>
                                 <Button variant="primary" className="login-btn">
                                     Login
                                 </Button>

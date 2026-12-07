@@ -1,12 +1,21 @@
-import React from 'react';
+import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './Project.css';
+import LazyVideo from '../components/LazyVideo';
+import { SEBI_REG_NO } from '../data/registration';
+import { SOCIAL_PROFILES } from '../data/social';
+
+// The quiz pop-up's code loads only when someone opens it
+const QuizModal = lazy(() => import('../components/quiz/QuizHub').then((m) => ({ default: m.QuizModal })));
 
 const Footer = () => {
     const currentYear = new Date().getFullYear();
+    const [quiz, setQuiz] = useState(null); // null | 'market-iq' | 'chart-challenge'
+    const closeQuiz = useCallback(() => setQuiz(null), []);
 
     return (
-        <footer className="footer-v4">
+        <footer className="footer-v4 ft-classy">
+            <div className="ft-ornament" aria-hidden="true"><span>◇</span></div>
             <div className="container">
                 {/* Main Row: Branding, Links, Connect */}
                 <div className="footer-v4-main">
@@ -14,24 +23,22 @@ const Footer = () => {
                     <div className="footer-v4-col branding-col">
                         <div className="footer-logo-brand-group">
                             <div className="footer-brand-text-block">
-                                <video
-                                    src="/footerLogoVide.mp4"
-                                    className="footer-brand-video"
-                                    autoPlay
-                                    loop
-                                    muted
-                                    playsInline
-                                />
-                                <div className="footer-contact-v4-group">
-                                    <div className="footer-contact-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                                        <a href="mailto:cayathesht@gmail.com">cayathesht@gmail.com</a>
-                                    </div>
-                                    <div className="footer-contact-item">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                                        <a href="tel:+919636950969">+91 9636950969</a>
-                                    </div>
-                                </div>
+                                <h3 className="footer-zerodha-heading">
+                                    Open an account with
+                                    <span className="footer-zerodha-name">Zerodha</span>
+                                </h3>
+                                <a
+                                    href="https://zerodha.com/open-account"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="footer-zerodha-link"
+                                    aria-label="Open an account with Zerodha (opens in a new tab)"
+                                >
+                                    <LazyVideo
+                                        src="/footerLogoVide.mp4"
+                                        className="footer-brand-video"
+                                    />
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -39,9 +46,12 @@ const Footer = () => {
                     {/* Middle: Signature (High Emphasis) */}
                     <div className="footer-v4-col signature-col">
                         <div className="footer-signature-wrap">
-                            <img src="/signature.png" alt="Signature" className="main-signature-img" />
+                            <Link to="/" className="footer-signature-link" aria-label="CA Yathesht Jain, go to the home page"
+                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+                                <img src="/signature-footer.svg" alt="CA Yathesht Jain — Research Analyst" className="main-signature-img" />
+                            </Link>
                             <div className="footer-reg-info-v4">
-                                SEBI Reg. No. INH000022844
+                                SEBI Reg. No. {SEBI_REG_NO}
                             </div>
                         </div>
                     </div>
@@ -68,42 +78,60 @@ const Footer = () => {
                                     icon: <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
                                 }
                             ].map((social, index) => (
-                                <a key={index} href="#" className={social.className} onClick={(e) => e.preventDefault()}>
+                                <a key={index} className={`${social.className} ft-social`}
+                                    {...(SOCIAL_PROFILES[social.className.replace('pill-', '')]
+                                        ? { href: SOCIAL_PROFILES[social.className.replace('pill-', '')], target: '_blank', rel: 'noopener noreferrer me' }
+                                        : { href: '#', onClick: (e) => e.preventDefault() })}
+                                    aria-label={social.className.replace('pill-', '').replace(/^\w/, (c) => c.toUpperCase())}>
                                     <svg viewBox="0 0 24 24" fill="currentColor">
                                         {social.icon}
                                     </svg>
                                 </a>
                             ))}
                         </div>
+
+                        <div className="ft-quiz">
+                            <span className="ft-quiz-candles" aria-hidden="true"><i /><i /><i /><i /></span>
+                            <span className="ft-quiz-kicker">Test yourself · 2 min</span>
+                            <span className="ft-quiz-title">How <em>market-ready</em> are you?</span>
+                            <div className="ft-quiz-btns">
+                                <button type="button" onClick={() => setQuiz('market-iq')}>Market IQ quiz</button>
+                                <button type="button" onClick={() => setQuiz('chart-challenge')}>Chart challenge</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <hr className="footer-v4-hr" />
 
-                <div className="footer-v4-legal">
-                    | {[
-                        { to: "/terms-of-use", label: "Terms of Use" },
-                        { to: "/privacy-policy", label: "Privacy Policy" },
+                <nav className="footer-v4-legal ft-legal" aria-label="More links">
+                    {[
+                        { to: "/tools", label: "Free Tools" },
+                        { to: "/bank-account-details", label: "Bank Account Details" },
+                        { to: "/registered-research-analyst", label: "Registered Research Analyst" },
+                        { to: "/code-of-conduct", label: "Code of Conduct" },
+                        { to: "/complaints-data", label: "Complaints Data" },
+                        { to: "/escalation-matrix", label: "Escalation Matrix" },
+                        { to: "/general-disclaimer", label: "General Disclaimer" },
                         { to: "/investor-charter", label: "Investor Charter" },
-                        { to: "/refund", label: "Refund Policy" },
+                        { to: "/privacy-policy", label: "Privacy Policy" },
+                        { to: "/standard-disclosures", label: "Standard Disclosures" },
                         { to: "/grievance-redressal", label: "Grievance Redressal" },
-                        { to: "/general-disclaimer", label: "Disclaimer" }
-                    ].map((link, index) => (
-                        <React.Fragment key={index}>
-                            <Link to={link.to}>{link.label}</Link> |{' '}
-                        </React.Fragment>
+                        { to: "/terms-of-use", label: "Terms of Use" },
+                        { to: "/refund", label: "Refund Policy" },
+                        { to: "/mitc", label: "MITC", title: "Most Important Terms & Conditions" }
+                    ].map((link) => (
+                        <Link key={link.to} to={link.to} className="ft-link" title={link.title}>{link.label}</Link>
                     ))}
                     {[
                         { href: "https://smartodr.in", label: "SMART ODR" },
                         { href: "https://scores.sebi.gov.in", label: "SCORES" }
-                    ].map((link, index) => (
-                        <React.Fragment key={index}>
-                            <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a> |{' '}
-                        </React.Fragment>
+                    ].map((link) => (
+                        <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="ft-link">{link.label}</a>
                     ))}
-                </div>
+                </nav>
 
-                <div className="footer-v4-regulatory">
+                <div className="footer-v4-regulatory ft-reg">
                     <p className="v4-compliance">Compliance officer: Yathesht Jain . Telephone number: +91 9636950969. E-mail address: cayathesht@gmail.com.</p>
                     <p className="v4-disclaimer">
                         Registration granted by SEBI & NISM certification in no way guarantee performance of the intermediary.
@@ -117,10 +145,22 @@ const Footer = () => {
                     </p>
                 </div>
 
-                <div className="footer-v4-bottom">
+                <div className="footer-v4-bottom ft-bottom">
                     <p>© {currentYear} Yathesht Jain. All Rights Reserved.</p>
+                    <button
+                        type="button"
+                        className="ft-top"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    >
+                        Back to top <span aria-hidden="true">↑</span>
+                    </button>
                 </div>
             </div>
+            {quiz && (
+                <Suspense fallback={null}>
+                    <QuizModal open initial={quiz} onClose={closeQuiz} />
+                </Suspense>
+            )}
         </footer>
     );
 };

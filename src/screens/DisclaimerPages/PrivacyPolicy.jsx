@@ -33,7 +33,7 @@ const PrivacyPolicy = () => {
                             <div>
                                 <h2 className="section-title-small" style={{ color: 'var(--primary)', marginTop: '2rem' }}>Collection of Information</h2>
                                 <p style={{ marginBottom: '1.5rem' }}>
-                                    When you visit our website at <a href="https://cayathesht.com/" style={{ color: 'var(--secondary)' }}>https://cayathesht.com/</a>, we may collect certain information automatically, including your IP address, browser type, operating system, and referring website URLs. We may also collect information about your usage patterns and preferences on our website.
+                                    When you visit our website at <a href="https://cayatheshtjain.com/" style={{ color: 'var(--secondary)' }}>https://cayatheshtjain.com/</a>, we may collect certain information automatically, including your IP address, browser type, operating system, and referring website URLs. We may also collect information about your usage patterns and preferences on our website.
                                 </p>
                             </div>
                         </Reveal>
@@ -52,7 +52,7 @@ const PrivacyPolicy = () => {
                                 <h2 style={{ color: 'var(--primary)', marginBottom: '1.2rem', fontSize: '1.4rem' }}>Contact Us</h2>
                                 <p style={{ marginBottom: '0.8rem' }}><strong>Email:</strong> <a href="mailto:cayathesht@gmail.com" style={{ color: 'var(--secondary)' }}>cayathesht@gmail.com</a></p>
                                 <p style={{ marginBottom: '0.8rem' }}><strong>Phone:</strong> <a href="tel:+919636950969" style={{ color: 'var(--secondary)' }}>+91 9636950969</a></p>
-                                <p><strong>Address:</strong> Barkat Nagar, Jaipur, Rajasthan - 302020, India</p>
+                                <p><strong>Address:</strong> Plot No 141, Sidhant Complex, Street No 6, Barkat Nagar, Tonk Phatak, Jaipur, Rajasthan 302015, India</p>
                             </div>
                         </Reveal>
                     </div>
