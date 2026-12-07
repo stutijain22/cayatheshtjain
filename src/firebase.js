@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
+import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 import { getFunctions, connectFunctionsEmulator } from 'firebase/functions';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
@@ -10,7 +10,18 @@ import { firebaseConfig, VAPID_KEY } from './firebase-config';
 const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
 
 const app = initializeApp(useEmulator ? { ...firebaseConfig, projectId: 'demo-kyc' } : firebaseConfig);
-const messaging = getMessaging(app);
+
+// Messaging needs a browser with service workers: never create it at import time
+// (that crashes the build-time prerender and browsers without service-worker support).
+let messagingPromise;
+const getMessagingSafe = () => {
+    if (!messagingPromise) {
+        messagingPromise = (typeof window === 'undefined' ? Promise.resolve(false) : isSupported())
+            .then((ok) => (ok ? getMessaging(app) : null))
+            .catch(() => null);
+    }
+    return messagingPromise;
+};
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
@@ -28,7 +39,8 @@ export const requestForToken = () => {
         console.info('Push notifications disabled: set VAPID_KEY in src/firebase-config.js');
         return Promise.resolve(null);
     }
-    return getToken(messaging, { vapidKey: VAPID_KEY })
+    return getMessagingSafe()
+        .then((messaging) => (messaging ? getToken(messaging, { vapidKey: VAPID_KEY }) : null))
         .then((currentToken) => {
             if (currentToken) {
                 console.log('Current token for client: ', currentToken);
