@@ -45,8 +45,11 @@ export const requestForToken = () => {
 
 export const onMessageListener = () =>
     new Promise((resolve) => {
-        onMessage(messaging, (payload) => {
-            console.log('Message received: ', payload);
-            resolve(payload);
+        getMessagingSafe().then((messaging) => {
+            if (!messaging) return;
+            onMessage(messaging, (payload) => {
+                console.log('Message received: ', payload);
+                resolve(payload);
+            });
         });
     });

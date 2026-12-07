@@ -1,0 +1,168 @@
+/* =========================================
+   FREE TOOLS (calculators) — builds on Courses.css
+   ========================================= */
+
+.tl-hero { padding-bottom: 5.5rem; }
+.tl-back { display: block; width: fit-content; margin-bottom: 1rem; color: var(--dark-accent); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.tl-back:hover { color: #f2dfae; }
+
+.tl-body { padding: 0 0 6rem; }
+.tl-card {
+    position: relative;
+    z-index: 3;
+    margin-top: -3.5rem;
+    padding: 2rem;
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(217, 185, 104, 0.16) 0%, transparent 50%),
+        linear-gradient(160deg, #fbf8f1 0%, #eef7f4 100%);
+    box-shadow: 0 0 0 1.5px rgba(201, 162, 77, 0.55), 0 24px 60px rgba(15, 46, 54, 0.18);
+}
+
+.tl-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 2.2rem; align-items: start; }
+
+/* inputs */
+.tl-inputs { display: grid; gap: 1.3rem; }
+.tl-field { display: grid; gap: 0.5rem; }
+.tl-field-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.tl-label { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+.tl-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1.5px solid rgba(82, 171, 152, 0.45);
+    min-width: 130px;
+}
+.tl-box:focus-within { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(82, 171, 152, 0.18); }
+.tl-box input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    color: #0f2e36;
+    text-align: right;
+    -moz-appearance: textfield;
+}
+.tl-box input::-webkit-outer-spin-button, .tl-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tl-affix { color: #64748b; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.tl-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--secondary) 0 var(--p), #d7e4e2 var(--p) 100%);
+    outline: none;
+    cursor: pointer;
+}
+.tl-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #ffffff; border: 3px solid var(--primary);
+    box-shadow: 0 2px 6px rgba(15, 46, 54, 0.25);
+}
+.tl-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid var(--primary); }
+.tl-hint { font-size: 0.8rem; color: #64748b; }
+
+/* results */
+.tl-results {
+    padding: 1.6rem;
+    border-radius: 22px;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(82, 171, 152, 0.22), transparent 60%),
+        linear-gradient(135deg, var(--dark-bg), var(--dark-bg-soft));
+    color: var(--dark-muted);
+    min-height: 100%;
+}
+.tl-big { display: grid; gap: 0.2rem; }
+.tl-big span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #d9b968; }
+.tl-big strong { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.8rem); line-height: 1.1; color: #f2dfae; }
+.tl-big strong.neg { color: #e68384; }
+.tl-big em { font-style: normal; font-size: 0.88rem; color: var(--dark-muted); }
+
+.tl-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.2rem 0 1rem; }
+.tl-split > div { padding: 0.7rem 0.9rem; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 0.82rem; display: grid; gap: 0.15rem; }
+.tl-split strong { color: var(--dark-title); font-size: 1.1rem; }
+.tl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.4rem; vertical-align: middle; }
+.tl-dot.inv { background: #52ab98; }
+.tl-dot.gain { background: #d9b968; }
+
+.tl-chart { display: flex; align-items: flex-end; gap: 4px; height: 160px; padding-top: 0.5rem; border-bottom: 1px solid rgba(127, 202, 184, 0.25); }
+.tl-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.tl-bar-stack { width: 100%; max-width: 26px; display: flex; flex-direction: column; border-radius: 5px 5px 0 0; overflow: hidden; transition: height 0.35s ease; }
+.tl-bar-stack .gain { display: block; background: linear-gradient(180deg, #f2dfae, #d9b968); }
+.tl-bar-stack .inv { display: block; flex: 1; background: linear-gradient(180deg, #7fcab8, #52ab98); }
+.tl-chart-line .tl-bar-stack .gain { background: linear-gradient(180deg, #7fcab8, #2b8f86); }
+.tl-bar i { position: absolute; bottom: -1.3rem; font-style: normal; font-size: 0.66rem; color: var(--dark-muted); }
+.tl-note { margin: 1.8rem 0 0; font-size: 0.8rem; color: var(--dark-muted); }
+
+.tl-stats { display: grid; gap: 0.1rem; margin: 1.2rem 0 0; }
+.tl-stats > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(127, 202, 184, 0.15); }
+.tl-stats dt { font-size: 0.9rem; }
+.tl-stats dd { margin: 0; font-weight: 700; color: var(--dark-title); }
+.tl-stats dd.good { color: #73c09d; }
+.tl-stats dd.warn { color: #f2dfae; }
+.tl-warn { margin: 1rem 0 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: rgba(230, 131, 132, 0.14); color: #f6c4c4; font-size: 0.85rem; line-height: 1.5; }
+
+/* explainer */
+.tl-explain {
+    max-width: 820px;
+    margin: 3.5rem auto 0;
+    color: #334155;
+    font-size: 1.04rem;
+    line-height: 1.75;
+}
+.tl-explain h2 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem); font-weight: 600; color: var(--primary); margin: 2.2rem 0 0.7rem; }
+.tl-explain h2:first-child { margin-top: 0; }
+.tl-explain p { margin: 0 0 1rem; }
+.tl-explain ul { margin: 0 0 1rem; padding-left: 1.2rem; list-style: disc; }
+.tl-explain li { margin: 0.35rem 0; }
+.tl-explain li::marker { color: var(--secondary); }
+.tl-formula {
+    padding: 1rem 1.2rem;
+    border-radius: 12px;
+    background: var(--dark-bg);
+    color: #f2dfae;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.95rem;
+    text-align: center;
+    overflow-x: auto;
+}
+
+/* related links */
+.tl-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; max-width: 820px; margin: 3rem auto 0; }
+.tl-more-col { padding: 1.4rem 1.6rem; border-radius: 20px; background: #ffffff; border: 1px solid rgba(201, 162, 77, 0.35); }
+.tl-more-col h2 { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #b08a3a; }
+.tl-more-col ul { list-style: none; padding: 0; margin: 0; }
+.tl-more-col li { padding: 0.4rem 0; border-bottom: 1px solid #eef2f4; }
+.tl-more-col li:last-child { border-bottom: none; }
+.tl-more-col a { color: #1f4f5c; font-weight: 600; text-decoration: none; }
+.tl-more-col a:hover { color: var(--secondary); }
+.tl-disclaimer { max-width: 820px; margin: 2rem auto 0; font-size: 0.78rem; line-height: 1.6; color: #64748b; text-align: center; }
+
+/* hub */
+.tl-hub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.tl-hub-card { text-decoration: none; display: block; }
+.tl-hub-card .course-icon { margin-bottom: 1.1rem; }
+.tl-hub-card .course-icon svg { width: 30px; height: 30px; }
+.tl-hub-go { position: relative; display: inline-block; margin-top: 0.9rem; font-weight: 800; font-size: 0.88rem; color: var(--secondary); }
+
+@media (max-width: 900px) {
+    .tl-grid, .tl-hub { grid-template-columns: 1fr; }
+    .tl-card { padding: 1.3rem; }
+}
+@media (max-width: 480px) {
+    .tl-field-top { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+    .tl-box { min-width: 0; }
+    .tl-split { grid-template-columns: 1fr; }
+}
+.tl-hub-h { margin: 0 0 1rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #b08a3a; }
+.tl-hub + .tl-hub-h { margin-top: 2rem; }
+.tl-hub-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 900px) { .tl-hub-2 { grid-template-columns: 1fr; } }

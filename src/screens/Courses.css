@@ -1,0 +1,458 @@
+/* =========================================
+   COURSES — "coming soon" page (site palette)
+   ========================================= */
+
+.courses-page {
+    background: linear-gradient(to bottom, #f8fafc, #c8d8e4);
+    min-height: calc(100vh - var(--nav-height));
+}
+
+/* ---------- Hero ---------- */
+.courses-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 4.5rem 0 4rem;
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(82, 171, 152, 0.2) 0%, transparent 55%),
+        linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-bg-soft) 100%);
+}
+
+.courses-hero-inner {
+    position: relative;
+    z-index: 2;
+}
+
+.courses-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    z-index: 0;
+    animation: courses-drift 14s ease-in-out infinite alternate;
+}
+
+.orb-a { width: 340px; height: 340px; background: rgba(82, 171, 152, 0.45); top: -120px; right: 8%; }
+.orb-b { width: 260px; height: 260px; background: rgba(43, 103, 119, 0.7); bottom: -120px; left: 12%; animation-duration: 18s; }
+.orb-c { width: 180px; height: 180px; background: rgba(127, 202, 184, 0.35); top: 30%; right: 32%; animation-duration: 11s; }
+
+@keyframes courses-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-40px, 30px) scale(1.12); }
+}
+
+/* rising candlesticks across the bottom-right of the hero */
+.courses-candles {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(62%, 760px);
+    height: 70%;
+    z-index: 1;
+    opacity: 0.32;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+}
+
+.cc line { stroke-width: 1.2; }
+.cc-up rect, .cc-up line { fill: #73c09d; stroke: #73c09d; }
+.cc-dn rect, .cc-dn line { fill: #e68384; stroke: #e68384; }
+
+.cc {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: courses-candle-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, courses-candle-bob 4s ease-in-out infinite;
+}
+
+@keyframes courses-candle-in {
+    from { opacity: 0; transform: scaleY(0.2) translateY(10px); }
+    to { opacity: 1; transform: scaleY(1) translateY(0); }
+}
+
+@keyframes courses-candle-bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -3px; }
+}
+
+.courses-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 999px;
+    background: rgba(127, 202, 184, 0.14);
+    border: 1px solid rgba(127, 202, 184, 0.3);
+    color: var(--dark-accent);
+    font-size: var(--font-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.courses-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dark-accent);
+    box-shadow: 0 0 0 0 rgba(127, 202, 184, 0.7);
+    animation: courses-pulse 1.8s ease-out infinite;
+}
+
+@keyframes courses-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(127, 202, 184, 0.7); }
+    100% { box-shadow: 0 0 0 10px rgba(127, 202, 184, 0); }
+}
+
+.courses-title {
+    font-size: var(--font-3xl);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--dark-title);
+    margin-bottom: 0.9rem;
+    max-width: 760px;
+}
+
+.courses-shimmer {
+    background: linear-gradient(90deg, var(--dark-accent) 0%, #e3eff2 40%, var(--dark-accent) 60%, #52ab98 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: courses-shine 4s linear infinite;
+}
+
+@keyframes courses-shine {
+    to { background-position: -220% center; }
+}
+
+.courses-subtitle {
+    max-width: 600px;
+    font-size: var(--font-base);
+    color: var(--dark-muted);
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+}
+
+.courses-progress {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 420px;
+}
+
+.courses-progress-bar {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.courses-progress-bar span {
+    position: absolute;
+    inset: 0 30% 0 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--secondary), var(--dark-accent));
+    overflow: hidden;
+}
+
+.courses-progress-bar span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transform: translateX(-100%);
+    animation: courses-sweep 2.2s ease-in-out infinite;
+}
+
+@keyframes courses-sweep {
+    to { transform: translateX(100%); }
+}
+
+.courses-progress-label {
+    color: var(--dark-accent);
+    font-size: var(--font-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* ---------- Body ---------- */
+.courses-body {
+    padding: 3.5rem 0 6rem;
+}
+
+.courses-h2 {
+    font-size: var(--font-2xl);
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 0.35rem;
+}
+
+.courses-lead {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+    margin-bottom: 3.5rem;
+}
+
+.courses-reveal {
+    display: flex;
+    height: 100%;
+}
+
+.course-card {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 2.5px solid var(--secondary);
+    border-radius: 28px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 10px 30px rgba(43, 103, 119, 0.1);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.course-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.course-card-glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -80px;
+    top: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(82, 171, 152, 0.18), transparent 70%);
+    transition: transform 0.6s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--primary);
+    box-shadow: 0 15px 45px rgba(43, 103, 119, 0.2);
+}
+
+.course-card:hover .course-card-glow {
+    transform: scale(1.4);
+}
+
+.course-card-top {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+
+.course-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: 0 10px 22px rgba(82, 171, 152, 0.35);
+}
+
+.course-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.course-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(43, 103, 119, 0.08);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.course-lock svg {
+    width: 14px;
+    height: 14px;
+}
+
+.course-tag {
+    position: relative;
+    display: inline-block;
+    font-size: var(--font-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    margin-bottom: 0.4rem;
+}
+
+.course-title {
+    position: relative;
+    font-size: var(--font-lg);
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+}
+
+.course-text {
+    position: relative;
+    color: var(--text-muted);
+    font-size: var(--font-sm);
+    line-height: 1.6;
+}
+
+/* ---------- Notify ---------- */
+.courses-notify {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+    padding: 2.25rem 2.5rem;
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(82, 171, 152, 0.22), transparent 60%),
+        linear-gradient(135deg, var(--dark-bg), var(--dark-bg-soft));
+    box-shadow: 0 18px 50px rgba(15, 46, 54, 0.25);
+}
+
+.courses-notify-text h2 {
+    color: var(--dark-title);
+    font-size: var(--font-xl);
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.courses-notify-text p {
+    color: var(--dark-muted);
+    font-size: var(--font-sm);
+}
+
+.courses-notify-form {
+    display: flex;
+    gap: 0.6rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(127, 202, 184, 0.3);
+    border-radius: 999px;
+    padding: 0.4rem;
+}
+
+.courses-notify-form input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--dark-title);
+    font-family: inherit;
+    font-size: var(--font-sm);
+    padding: 0 1rem;
+}
+
+.courses-notify-form input::placeholder {
+    color: var(--dark-muted);
+}
+
+.courses-notify-form button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--secondary), var(--dark-accent));
+    color: var(--dark-bg);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.courses-notify-form button:hover {
+    filter: brightness(1.08);
+}
+
+.courses-notify-form button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.courses-notify-done {
+    color: var(--dark-accent);
+    font-weight: 700;
+}
+
+.courses-notify-error {
+    grid-column: 2;
+    color: #ffb3b3;
+    font-size: 0.85rem;
+    margin-top: -0.75rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .courses-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .courses-notify {
+        grid-template-columns: 1fr;
+    }
+
+    .courses-notify-error {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .courses-hero {
+        padding: 3rem 0 3rem;
+    }
+
+    .courses-candles {
+        width: 100%;
+        height: 45%;
+        opacity: 0.22;
+    }
+
+    .courses-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .courses-notify {
+        padding: 1.75rem 1.25rem;
+    }
+
+    .courses-notify-form {
+        flex-direction: column;
+        border-radius: 18px;
+        padding: 0.6rem;
+    }
+
+    .courses-notify-form input {
+        height: 44px;
+    }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    .courses-orb,
+    .cc,
+    .courses-pulse,
+    .courses-shimmer,
+    .courses-progress-bar span::after {
+        animation: none;
+    }
+}

@@ -1,118 +1,74 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Section from '../components/Section';
-import Button from '../components/Button';
 import Reveal from '../components/Reveal';
+import { PLANS, GST, formatINRShort, saveCheckout } from '../data/plans';
 import { useAuth } from '../components/AuthContext';
 import { useToast } from '../components/ToastContext';
 import './Project.css';
+import './Pricing.css';
+
+const MONTHS = { 'Yearly': 12, '6 Months': 6, '3 Months': 3 };
+const perMonth = (pl) => pl.price / (MONTHS[pl.duration] || parseInt(pl.duration, 10) || 12);
 
 const PricingSection = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
-    const { showToast } = useToast();
 
-    // Buying requires an account: logged-out users log in first, then return to checkout with the plan
-    const handleGetStarted = (plan) => {
-        if (user) {
-            navigate('/pan-verification', { state: { plan } });
-        } else {
-            showToast('Please log in or sign up to continue.');
-            navigate('/auth', { state: { from: '/pan-verification', plan } });
-        }
+    const choosePlan = (plan) => {
+        saveCheckout({ planId: plan.id });
+        navigate('/pan-verification', { state: { planId: plan.id } });
     };
-    const plans = [
-        {
-            name: "Quarterly",
-            price: "₹15,000",
-            duration: "3 Months",
-            features: [
-                "4-5 Stock Ideas",
-                "Detailed Research Reports",
-                "Buy & Sell Alerts",
-                "Market Updates & Insights"
-            ]
-        },
-        {
-            name: "Half-Yearly",
-            price: "₹25,000",
-            duration: "6 Months",
-            features: [
-                "8-10 Stock Ideas",
-                "Detailed Research Reports",
-                "Buy & Sell Alerts",
-                "Market Updates & Insights"
-            ]
-        },
-        {
-            name: "Annual",
-            price: "₹45,000",
-            duration: "Yearly",
-            features: [
-                "15-20 Stock Ideas",
-                "Detailed Research Reports",
-                "Buy & Sell Alerts",
-                "Market Updates & Insights"
-            ]
-        }
-    ];
 
     return (
-        <Section
-            id="pricing"
-            background="light"
-            className="pricing-section"
-        >
+        <Section id="pricing" background="light" className="pricing-section plx-section">
             <Reveal direction="up">
-                <div className="section-header align-center">
-                    <h2 className="section-title">Your Gateway to Proven Market Mastery</h2>
-                    <p className="section-subtitle">Elevate Your Investment Game with Our Exclusive Annual Plan – Tailored for Serious Traders Seeking Consistent, Data-Driven Success.</p>
-                </div>
+                <header className="plx-head">
+                    <p className="plx-kicker">Research plans</p>
+                    <h2 className="plx-title">Choose Your Research <em>Plan</em></h2>
+                    <p className="plx-sub">The same honest, rationale-first research in every plan. You choose how deep you want to go.</p>
+                </header>
             </Reveal>
 
-            <div className="pricing-slider-container">
-                <div
-                    className="pricing-grid-v2"
-                    style={{ justifyContent: plans.length <= 2 ? 'center' : 'flex-start' }}
-                >
-                    {plans.map((plan, index) => (
-                        <Reveal key={index} direction="up" delay={index + 1}>
-                            <div className="pricing-card-v2">
-                                <div className="pricing-card-header-v2">
-                                    <div className="exclusive-badge">{plan.name} PLAN</div>
-                                    <div className="pricing-price-v2">{plan.price}<span>/{plan.duration}</span></div>
-                                </div>
+            <div className="plx-grid">
+                {PLANS.map((plan, i) => (
+                    <Reveal key={plan.id} direction="up" delay={i + 1} className="plx-reveal">
+                        <article className={`plx-card ${plan.badge ? 'is-featured' : ''}`} aria-label={`${plan.name} plan`}>
+                            {plan.badge && <span className="plx-badge">{plan.badge}</span>}
 
-                                <div className="pricing-divider"></div>
+                            <h3 className="plx-name">{plan.name}</h3>
+                            {plan.tagline && <p className="plx-tagline">{plan.tagline}</p>}
 
-                                <ul className="pricing-features-v2">
-                                    {plan.features.map((feature, fIndex) => (
-                                        <li key={fIndex}>
-                                            <div className="feature-icon">✓</div>
-                                            <div className="feature-text">
-                                                <strong>{feature}</strong>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <div className="pricing-medium">
-                                    <span>Medium:</span> All updates delivered via Email and WhatsApp.
-                                </div>
-
-                                <Button
-                                    variant="primary"
-                                    fullWidth
-                                    className="pricing-btn-v2"
-                                    onClick={() => handleGetStarted(plan)}
-                                >
-                                    GET STARTED NOW
-                                </Button>
+                            <div className="plx-price">
+                                <span className="plx-amount"><small>₹</small>{plan.price.toLocaleString('en-IN')}</span>
+                                <span className="plx-per">per {plan.duration === 'Yearly' ? 'year' : plan.duration.toLowerCase()}</span>
                             </div>
-                        </Reveal>
-                    ))}
-                </div>
+                            <p className="plx-month">≈ {formatINRShort(Math.round(perMonth(plan)))} a month</p>
+
+                            <button type="button" className="plx-cta" onClick={() => choosePlan(plan)}>
+                                Choose {plan.name} <span aria-hidden="true">→</span>
+                            </button>
+
+                            <div className="plx-rule" aria-hidden="true" />
+
+                            {plan.includes && <p className="plx-includes">{plan.includes}</p>}
+                            <ul className="plx-features">
+                                {plan.features.map((f) => (
+                                    <li key={f}>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                                        <span>{f}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </article>
+                    </Reveal>
+                ))}
             </div>
+
+            <p className="plx-note">
+                All plans are billed yearly · Delivered on Telegram &amp; WhatsApp
+                {GST.enabled && <> · {Math.round(GST.rate * 100)}% GST added at checkout</>}
+                {' '}· PAN-based KYC · Secure UPI / bank payment
+            </p>
         </Section>
     );
 };

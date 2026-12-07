@@ -11,6 +11,14 @@
     --border-radius: 12px;
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
+    /* Dark contrast theme (mirrors the light palette above) */
+    --dark-bg: #0f2e36;          /* ↔ --bg #f8fafc */
+    --dark-bg-soft: #133842;     /* ↔ --accent #c8d8e4 (gradient end) */
+    --dark-surface: #174550;     /* ↔ --surface #ffffff (cards) */
+    --dark-title: #e3eff2;       /* ↔ --primary #2b6777 (headings) */
+    --dark-muted: #a7c3cb;       /* ↔ --text-muted #64748b */
+    --dark-accent: #7fcab8;      /* ↔ --secondary #52ab98 */
+
     /* Fluid Typography */
     --font-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
     --font-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);

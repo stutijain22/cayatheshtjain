@@ -1,6 +1,7 @@
 import React from 'react';
 import Reveal from '../../components/Reveal';
 import '../Project.css';
+import { SEBI_REG_NO, SEBI_REG_DATE } from '../../data/registration';
 
 const GeneralDisclaimer = () => {
     return (
@@ -20,7 +21,7 @@ const GeneralDisclaimer = () => {
                         <Reveal direction="up" delay={0.2} className="disclaimer-reveal">
                             <div className="disclaimer-intro" style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(82, 171, 152, 0.05)', borderRadius: '12px', borderLeft: '4px solid var(--secondary)' }}>
                                 <p className="rra-address-text" style={{ fontSize: '1.1rem', lineHeight: '1.7', fontWeight: '500' }}>
-                                    <strong>CA Yathesht Jain</strong> Proprietor of <strong>Yathesht Jain</strong> is registered with SEBI as Individual Research Analyst vide Registration number <strong>INH000022844</strong> on August 21, 2025 pursuant to which it provides Research Analyst services to its clients.
+                                    <strong>CA Yathesht Jain</strong> Proprietor of <strong>Yathesht Jain</strong> is registered with SEBI as Individual Research Analyst vide Registration number <strong>{SEBI_REG_NO}</strong> on {SEBI_REG_DATE} pursuant to which it provides Research Analyst services to its clients.
                                 </p>
                             </div>
                         </Reveal>

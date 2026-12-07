@@ -1,0 +1,497 @@
+/* =========================================
+   PRICING — editorial plan cards (Core / Pro / Elite)
+   ========================================= */
+.plx-section {
+    --plx-serif: 'Playfair Display', 'Bodoni 72', Didot, Georgia, serif;
+}
+
+/* ---------- Header ---------- */
+.plx-head {
+    max-width: 720px;
+    margin: 0 auto 3.5rem;
+    text-align: center;
+}
+
+.plx-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--secondary);
+    font-size: var(--font-xs);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.plx-kicker::before,
+.plx-kicker::after {
+    content: '';
+    width: 36px;
+    height: 1.5px;
+    background: var(--secondary);
+}
+
+.plx-title {
+    margin-bottom: 1rem;
+    font-family: var(--plx-serif);
+    font-size: clamp(2.3rem, 1.5rem + 2.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--dark-bg);
+}
+
+.plx-title em {
+    font-style: italic;
+    color: var(--secondary);
+}
+
+.plx-sub {
+    font-family: var(--plx-serif);
+    font-style: italic;
+    font-size: var(--font-lg);
+    line-height: 1.6;
+    color: #4b6570;
+}
+
+/* ---------- Cards ---------- */
+.plx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.plx-reveal {
+    display: flex;
+}
+
+.plx-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 2.4rem 2rem 2.2rem;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid rgba(43, 103, 119, 0.14);
+    box-shadow: 0 1px 2px rgba(15, 46, 54, 0.04), 0 18px 40px rgba(43, 103, 119, 0.08);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+}
+
+.plx-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(82, 171, 152, 0.45);
+    box-shadow: 0 26px 56px rgba(43, 103, 119, 0.16);
+}
+
+.plx-name {
+    font-family: var(--plx-serif);
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--dark-bg);
+}
+
+.plx-tagline {
+    min-height: 3em;
+    margin: 0.6rem 0 1.6rem;
+    font-family: var(--plx-serif);
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #5b7480;
+}
+
+.plx-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.plx-amount {
+    font-family: var(--plx-serif);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--dark-bg);
+}
+
+.plx-amount small {
+    margin-right: 0.15rem;
+    font-size: 0.5em;
+    vertical-align: 0.6em;
+}
+
+.plx-per {
+    color: #6b8590;
+    font-size: 0.95rem;
+}
+
+.plx-month {
+    margin: 0.55rem 0 1.6rem;
+    color: var(--secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.plx-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.95rem 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--dark-bg);
+    background: transparent;
+    color: var(--dark-bg);
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.plx-cta span {
+    transition: transform 0.3s ease;
+}
+
+.plx-cta:hover {
+    background: var(--dark-bg);
+    color: #ffffff;
+}
+
+.plx-cta:hover span {
+    transform: translateX(4px);
+}
+
+.plx-cta:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+.plx-rule {
+    height: 1px;
+    margin: 1.9rem 0 1.5rem;
+    background: linear-gradient(90deg, rgba(43, 103, 119, 0.22), rgba(43, 103, 119, 0.04));
+}
+
+.plx-includes {
+    margin-bottom: 0.9rem;
+    color: var(--secondary);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.plx-features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+}
+
+.plx-features li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    color: #3d5a66;
+    font-size: 0.93rem;
+    line-height: 1.55;
+}
+
+.plx-features svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.15rem;
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Featured plan (Elite): deep teal, slightly raised ---------- */
+.plx-card.is-featured {
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(82, 171, 152, 0.28), transparent 55%),
+        linear-gradient(160deg, var(--dark-bg-soft) 0%, var(--dark-bg) 100%);
+    border-color: rgba(230, 201, 131, 0.45);
+    box-shadow: 0 30px 70px rgba(15, 46, 54, 0.35);
+    transform: translateY(-14px);
+}
+
+.plx-card.is-featured:hover {
+    transform: translateY(-20px);
+    border-color: rgba(230, 201, 131, 0.7);
+}
+
+.is-featured .plx-name,
+.is-featured .plx-amount {
+    color: #ffffff;
+}
+
+.is-featured .plx-tagline,
+.is-featured .plx-per {
+    color: var(--dark-muted);
+}
+
+.is-featured .plx-month,
+.is-featured .plx-includes {
+    color: var(--dark-accent);
+}
+
+.is-featured .plx-cta {
+    border-color: transparent;
+    background: linear-gradient(135deg, #f6d58e, #e6c983);
+    color: var(--dark-bg);
+    box-shadow: 0 12px 28px rgba(230, 201, 131, 0.25);
+}
+
+.is-featured .plx-cta:hover {
+    background: linear-gradient(135deg, #ffe9b8, #f6d58e);
+    color: var(--dark-bg);
+    box-shadow: 0 16px 34px rgba(230, 201, 131, 0.35);
+}
+
+.is-featured .plx-rule {
+    background: linear-gradient(90deg, rgba(227, 239, 242, 0.3), rgba(227, 239, 242, 0.04));
+}
+
+.is-featured .plx-features li {
+    color: #d6e6ea;
+}
+
+.is-featured .plx-features svg {
+    stroke: #e6c983;
+}
+
+.plx-badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f6d58e, #e6c983);
+    color: var(--dark-bg);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(15, 46, 54, 0.25);
+}
+
+/* ---------- Footnote ---------- */
+.plx-note {
+    margin: 2.75rem auto 0;
+    text-align: center;
+    color: #5b7480;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .plx-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        gap: 2.25rem;
+    }
+
+    .plx-card.is-featured,
+    .plx-card.is-featured:hover {
+        transform: none;
+    }
+
+    .plx-tagline {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .plx-head {
+        margin-bottom: 2.5rem;
+    }
+
+    .plx-card {
+        padding: 2rem 1.4rem 1.8rem;
+    }
+
+    .plx-amount {
+        font-size: 2.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plx-card, .plx-cta, .plx-cta span { transition: none; }
+}
+
+/* =========================================
+   PREMIUM + COMPACT pass
+   ========================================= */
+.plx-section {
+    --plx-gold: #c9a24d;
+    --plx-gold-soft: #e6c983;
+}
+
+/* warm ivory paper with fine pinstripes */
+.pricing-section.plx-section {
+    padding: 80px 0 70px;
+    background:
+        repeating-linear-gradient(90deg, rgba(43, 103, 119, 0.035) 0 1px, transparent 1px 64px),
+        radial-gradient(ellipse at 50% 0%, rgba(230, 201, 131, 0.14), transparent 60%),
+        linear-gradient(180deg, #fbfaf6 0%, #f2f6f4 100%);
+}
+
+.plx-head {
+    margin-bottom: 2.75rem;
+}
+
+.plx-kicker {
+    color: #a8852f;
+}
+
+.plx-kicker::before,
+.plx-kicker::after {
+    background: linear-gradient(90deg, transparent, var(--plx-gold));
+}
+
+.plx-kicker::after {
+    background: linear-gradient(90deg, var(--plx-gold), transparent);
+}
+
+.plx-title {
+    font-size: clamp(2.1rem, 1.4rem + 2.2vw, 3.2rem);
+    margin-bottom: 0.7rem;
+}
+
+.plx-sub {
+    font-size: var(--font-base);
+}
+
+/* wider, so lines wrap less */
+.plx-grid {
+    max-width: 1240px;
+    gap: 1.4rem;
+}
+
+/* compact card */
+.plx-card {
+    padding: 1.9rem 1.75rem 1.75rem;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* a thin gold edge across the top of every card */
+.plx-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--plx-gold-soft), transparent);
+    opacity: 0.8;
+}
+
+.plx-name {
+    font-size: 1.8rem;
+}
+
+.plx-tagline {
+    min-height: 2.9em;
+    margin: 0.45rem 0 1.1rem;
+    font-size: 0.95rem;
+}
+
+.plx-amount {
+    font-size: 2.5rem;
+}
+
+.plx-month {
+    margin: 0.4rem 0 1.15rem;
+    font-size: 0.72rem;
+}
+
+.plx-cta {
+    padding: 0.75rem 1.1rem;
+    font-size: 0.92rem;
+}
+
+.plx-rule {
+    margin: 1.35rem 0 1.05rem;
+}
+
+.plx-includes {
+    margin-bottom: 0.65rem;
+    font-size: 0.7rem;
+}
+
+.plx-features {
+    gap: 0.55rem;
+}
+
+.plx-features li {
+    grid-template-columns: 16px 1fr;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.plx-features svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Elite: gold-trimmed, with a slow shimmer travelling round its border */
+@property --plx-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.plx-card.is-featured {
+    overflow: visible;
+    border: 1px solid transparent;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(82, 171, 152, 0.28), transparent 55%) padding-box,
+        linear-gradient(160deg, var(--dark-bg-soft) 0%, var(--dark-bg) 100%) padding-box,
+        conic-gradient(from var(--plx-angle), rgba(230, 201, 131, 0.25), #f6d58e, rgba(230, 201, 131, 0.25) 30%, rgba(230, 201, 131, 0.25) 70%, #f6d58e, rgba(230, 201, 131, 0.25)) border-box;
+    animation: plx-spin 6s linear infinite;
+    transform: translateY(-10px);
+}
+
+.plx-card.is-featured:hover {
+    transform: translateY(-16px);
+}
+
+@keyframes plx-spin {
+    to { --plx-angle: 360deg; }
+}
+
+.plx-card.is-featured::before {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .plx-card.is-featured,
+    .plx-card.is-featured:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plx-card.is-featured { animation: none; }
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import Reveal from '../../components/Reveal';
 import '../Project.css';
+import { SEBI_REG_NO, SEBI_REG_DATE } from '../../data/registration';
 
 const CodeOfConduct = () => {
     return (
@@ -19,7 +20,7 @@ const CodeOfConduct = () => {
                     <div className="rra-address-content" style={{ textAlign: 'left' }}>
                         <Reveal direction="up" delay={0.2} className="disclaimer-reveal">
                             <p className="rra-address-text" style={{ fontSize: '1.1rem', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                                <strong>Yathesht Jain</strong>, Proprietor of <strong>Yathesht Jain</strong>, is a SEBI Registered Research Analyst vide Registration Number <strong>INH000022844</strong> dated August 21, 2025.
+                                <strong>Yathesht Jain</strong>, Proprietor of <strong>Yathesht Jain</strong>, is a SEBI Registered Research Analyst vide Registration Number <strong>{SEBI_REG_NO}</strong> dated {SEBI_REG_DATE}.
                             </p>
                         </Reveal>
 

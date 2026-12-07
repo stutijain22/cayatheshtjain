@@ -3,6 +3,7 @@ import Section from '../components/Section';
 import FAQItem from '../components/FAQItem';
 import Reveal from '../components/Reveal';
 import './Project.css';
+import LazyVideo from '../components/LazyVideo';
 
 const FAQSection = () => {
     const [openIndex, setOpenIndex] = useState(null);
@@ -41,7 +42,7 @@ const FAQSection = () => {
         },
         {
             question: "How can I subscribe or get started?",
-            answer: `Visit our subscription page to choose a plan—options include monthly, quarterly, or yearly for flexible access. New members get a free trial or introductory webinar to experience our value firsthand.`
+            answer: `Go to the Plans section and choose Core, Pro or Elite. All three are billed yearly, and each one builds on the one before.`
         },
         {
             question: "Do you provide personalized advice or portfolio management?",
@@ -55,9 +56,7 @@ const FAQSection = () => {
 
     return (
         <div className="video-container faq-video-container" id="faqs">
-            <video className="bg-video" autoPlay muted loop playsInline>
-                <source src="/qaVideo.mp4" type="video/mp4" />
-            </video>
+            <LazyVideo className="bg-video" src="/qaVideo.mp4" poster="/posters/qaVideo.webp" />
 
             <div className="faq-content-wrapper">
                 <div className="container">

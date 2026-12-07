@@ -9,13 +9,13 @@ const ComplaintsData = () => {
         { sr: 3, from: 'Other Sources', pending: 0, received: 0, resolved: 0, total: 0, pending3m: 0, avgTime: '-' },
     ];
 
-    const trendData = [
-        { sr: 1, month: 'August 2025', carried: 0, received: 0, resolved: 0, pending: 0 },
-        { sr: 2, month: 'September 2025', carried: 0, received: 0, resolved: 0, pending: 0 },
-        { sr: 3, month: 'October 2025', carried: 0, received: 0, resolved: 0, pending: 0 },
-        { sr: 4, month: 'November 2025', carried: 0, received: 0, resolved: 0, pending: 0 },
-        { sr: 5, month: 'December 2025', carried: 0, received: 0, resolved: 0, pending: 0 },
-    ];
+    const YEAR = 2027;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const trendData = MONTHS.map((m, i) => ({
+        sr: i + 1, month: `${m} ${YEAR}`, carried: 0, received: 0, resolved: 0, pending: 0,
+    }));
 
     return (
         <div className="rra-page">
@@ -32,7 +32,7 @@ const ComplaintsData = () => {
                 <div className="complaints-data-section">
                     <Reveal direction="up" delay={0.2} className="disclaimer-reveal">
                         <div className="table-header-box">
-                            Data for the Month Ending December 2025
+                            Data for the Month Ending December {YEAR}
                         </div>
                     </Reveal>
                     <Reveal direction="up" delay={0.4} className="disclaimer-reveal">
@@ -139,7 +139,7 @@ const ComplaintsData = () => {
                                 <tbody>
                                     <tr>
                                         <td>1</td>
-                                        <td>2025-26</td>
+                                        <td>{YEAR}</td>
                                         <td>0</td>
                                         <td>0</td>
                                         <td>0</td>
