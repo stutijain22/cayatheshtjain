@@ -18,6 +18,17 @@ import { auth, db } from './firebase';
  *                                                                      (enforced in firestore.rules)
  */
 const ensureUserProfile = async (user, extra = {}) => {
+    try {
+        await saveUserProfile(user, extra);
+    } catch (err) {
+        // Login worked but the profile could not be saved (e.g. Firestore database not created yet,
+        // or rules not deployed). Sign out again so the user is not left half logged in.
+        await signOut(auth).catch(() => {});
+        throw err;
+    }
+};
+
+const saveUserProfile = async (user, extra) => {
     const ref = doc(db, 'users', user.uid);
     const snap = await getDoc(ref);
     if (!snap.exists()) {
@@ -101,6 +112,12 @@ export const authErrorMessage = (err) => {
             return 'This website domain is not authorised for sign-in yet.';
         case 'auth/network-request-failed':
             return 'Network error. Please check your connection and try again.';
+        // Firestore errors while saving the user profile after login
+        case 'permission-denied':
+        case 'failed-precondition':
+        case 'unavailable':
+        case 'not-found':
+            return 'Signed in, but your account profile could not be saved. Please try again later or contact support.';
         default:
             return 'Something went wrong. Please try again.';
     }

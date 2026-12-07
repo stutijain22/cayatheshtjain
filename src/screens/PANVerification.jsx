@@ -161,7 +161,7 @@ const PANVerificationForm = ({ initial }) => {
         </div>
     );
 
-    const panValid = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
+    const panValid = PAN_REGEX.test(form.pan);
     const step = verified ? 2 : 1;
 
     return (

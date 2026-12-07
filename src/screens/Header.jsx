@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import './Project.css';
 import Button from '../components/Button';
@@ -11,7 +11,9 @@ const sections = ['home', 'know-your-ra', 'why-us', 'pricing', 'courses', 'faqs'
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('home');
-    const [user, setUser] = useState(null);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const profileRef = useRef(null);
+    const { user, displayName, hasPurchased } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const { showToast } = useToast();
@@ -21,6 +23,7 @@ const Header = () => {
         try {
             await logout();
             setIsMenuOpen(false); // Close mobile drawer
+            setIsProfileOpen(false);
             showToast(`Goodbye, ${userName}! Logged out successfully.`);
             navigate('/');
         } catch (err) {
@@ -30,6 +33,29 @@ const Header = () => {
     };
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+    // Close the profile menu when clicking outside it or pressing Escape
+    useEffect(() => {
+        if (!isProfileOpen) return undefined;
+        const onClick = (e) => {
+            if (profileRef.current && !profileRef.current.contains(e.target)) setIsProfileOpen(false);
+        };
+        const onKey = (e) => e.key === 'Escape' && setIsProfileOpen(false);
+        document.addEventListener('mousedown', onClick);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', onClick);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [isProfileOpen]);
+
+    const initial = (displayName || user?.email || 'U').trim().charAt(0).toUpperCase();
+    const avatar = (size) =>
+        user?.photoURL ? (
+            <img src={user.photoURL} alt="" className={`nav-profile-avatar ${size}`} referrerPolicy="no-referrer" />
+        ) : (
+            <span className={`nav-profile-avatar nav-profile-initial ${size}`}>{initial}</span>
+        );
 
     useEffect(() => {
         const handleScroll = () => {
@@ -156,17 +182,66 @@ const Header = () => {
                         })}
 
                         {user ? (
-                            <li className="nav-item nav-account">
-                                <Button variant="primary" className="logout-btn" onClick={handleLogout}>
-                                    Logout ({(displayName || 'User').split(' ')[0]})
-                                </Button>
+                            <li className="nav-item nav-account nav-profile" ref={profileRef}>
+                                <button
+                                    type="button"
+                                    className="nav-profile-btn"
+                                    onClick={() => setIsProfileOpen((o) => !o)}
+                                    aria-haspopup="menu"
+                                    aria-expanded={isProfileOpen}
+                                    aria-label="Open profile menu"
+                                >
+                                    {avatar('sm')}
+                                    <span className="nav-profile-name">{(displayName || 'User').split(' ')[0]}</span>
+                                    <svg className="nav-profile-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg>
+                                </button>
+
+                                {isProfileOpen && (
+                                    <div className="nav-profile-menu" role="menu">
+                                        <div className="nav-profile-head">
+                                            {avatar('lg')}
+                                            <div className="nav-profile-id">
+                                                <strong>{displayName || 'User'}</strong>
+                                                {user.email && <span>{user.email}</span>}
+                                            </div>
+                                        </div>
+
+                                        <div className={`nav-profile-plan ${hasPurchased ? 'is-active' : ''}`}>
+                                            <span className="nav-profile-plan-label">Plan</span>
+                                            {hasPurchased ? (
+                                                <span className="nav-profile-plan-status">✓ Subscribed</span>
+                                            ) : (
+                                                <button type="button" role="menuitem" className="nav-profile-plan-link"
+                                                    onClick={() => { setIsProfileOpen(false); scrollToSection('pricing'); }}>
+                                                    View plans →
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <button type="button" role="menuitem" className="nav-profile-logout" onClick={handleLogout}>
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+                                            </svg>
+                                            Logout
+                                        </button>
+                                    </div>
+                                )}
                             </li>
                         ) : (
-                            <Link to="/auth" className="login-btn-link nav-account" onClick={() => setIsMenuOpen(false)}>
-                                <Button variant="primary" className="login-btn">
-                                    Login
-                                </Button>
-                            </Link>
+                            <li className="nav-item nav-account nav-auth-btns">
+                                <Link to="/auth" className="login-btn-link" onClick={() => setIsMenuOpen(false)}>
+                                    <Button variant="primary" className="login-btn">
+                                        Login
+                                    </Button>
+                                </Link>
+                                <Link to="/signup" className="login-btn-link" onClick={() => setIsMenuOpen(false)}>
+                                    <Button variant="primary" className="signup-btn">
+                                        Sign Up
+                                    </Button>
+                                </Link>
+                            </li>
                         )}
                     </ul>
                 </nav>

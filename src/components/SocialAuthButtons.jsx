@@ -23,10 +23,13 @@ const SocialAuthButtons = ({ onGoogle, onApple, busy, mode = 'login' }) => {
                 <GoogleIcon />
                 <span>{verb} with Google</span>
             </button>
-            <button type="button" className="social-auth-btn apple" onClick={onApple} disabled={busy}>
-                <AppleIcon />
-                <span>{verb} with Apple</span>
-            </button>
+            {/* Shown only when the page passes onApple (remove that prop to hide Apple login) */}
+            {onApple && (
+                <button type="button" className="social-auth-btn apple" onClick={onApple} disabled={busy}>
+                    <AppleIcon />
+                    <span>{verb} with Apple</span>
+                </button>
+            )}
         </div>
     );
 };
