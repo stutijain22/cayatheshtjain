@@ -1,337 +1,345 @@
-import React, { useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { getPlan, saveCheckout, loadCheckout, formatINRShort, INDIAN_STATES } from '../data/plans';
-import DatePicker from '../components/DatePicker';
-import './Kyc.css';
+import React, { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../firebase';
+import { useToast } from '../components/ToastContext';
+import { useAuth } from '../components/AuthContext';
+import Button from '../components/Button';
+import './Project.css';
 
-// TODO (pending): replace this manual check with automated PAN verification + e-sign via Digio,
-// called from a server-side function so the API key is never exposed in the browser.
-const PAN_CHECK_URL = 'https://eportal.incometax.gov.in/iec/foservices/#/pre-login/verifyYourPAN';
+const verifyPanCallable = httpsCallable(functions, 'verifyPan');
 
-// TEMPORARY (pending review): KYC details are emailed via FormSubmit until Digio is set up.
-// Same inbox and service as the contact form (one-time FormSubmit activation applies).
-const KYC_TO_EMAIL = 'tradewithyathesht@gmail.com';
-const KYC_ENDPOINT = `https://formsubmit.co/ajax/${KYC_TO_EMAIL}`;
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// PAN = 5 letters, 4 digits, 1 letter. Keep only characters valid for each position.
-const PAN_PATTERN = 'AAAAA9999A';
-const cleanPan = (raw) => {
-    let out = '';
-    for (const ch of raw.toUpperCase().replace(/[^A-Z0-9]/g, '')) {
-        if (out.length >= 10) break;
-        const want = PAN_PATTERN[out.length];
-        if ((want === 'A' && /[A-Z]/.test(ch)) || (want === '9' && /[0-9]/.test(ch))) out += ch;
-    }
-    return out;
+const STATUS_MESSAGES = {
+    NAME_MISMATCH: 'The name you entered does not match the name on your PAN. Enter your first and last name exactly as printed on your PAN card.',
+    DOB_MISMATCH: 'The date of birth you entered does not match PAN records.',
+    INVALID_PAN: 'This PAN was not found or is inactive. Please check the PAN number.',
 };
-const dmy = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 
-const Ico = {
-    user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
-    mail: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></>,
-    pin: <><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>,
-    id: <><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="12" r="2.2" /><path d="M14 10h5M14 14h3" /></>,
-    shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>,
-    city: <><path d="M3 21h18M5 21V7l7-4 7 4v14" /><path d="M9 21v-6h6v6" /></>,
+const INDIAN_STATES = [
+    'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
+    'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana',
+    'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep',
+    'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry',
+    'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
+    'West Bengal',
+];
+
+const CONSENTS = [
+    { id: 'accurate', label: 'I confirm that the details provided above are true and the PAN belongs to me.' },
+    {
+        id: 'terms',
+        label: (
+            <>
+                I have read and accept the <Link to="/terms-of-use" target="_blank">Terms of Use</Link>,{' '}
+                <Link to="/mitc" target="_blank">MITC</Link> and{' '}
+                <Link to="/general-disclaimer" target="_blank">Disclaimer</Link>.
+            </>
+        ),
+    },
+    { id: 'risk', label: 'I understand that investments in the securities market are subject to market risks and research does not guarantee returns.' },
+    { id: 'kyc', label: 'I consent to my KYC details being verified and stored as per SEBI regulations.' },
+];
+
+const EMPTY_FORM = {
+    firstName: '', lastName: '', email: '', phone: '',
+    address: '', town: '', state: '', postcode: '', country: 'India',
+    pan: '', dob: '',
 };
-const Icon = ({ name }) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{Ico[name]}</svg>
-);
 
-const PANVerification = () => {
-    const navigate = useNavigate();
+const PANVerificationForm = ({ initial }) => {
     const location = useLocation();
-    const plan = getPlan(location.state?.planId || loadCheckout().planId);
-    const [pan, setPan] = useState('');
-    const [dob, setDob] = useState('');
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
-    const [address, setAddress] = useState('');
-    const [town, setTown] = useState('');
-    const [postcode, setPostcode] = useState('');
-    const [state, setState] = useState('');
-    const [country, setCountry] = useState('India');
-    const nextRef = useRef(null);
+    const navigate = useNavigate();
+    const { showToast } = useToast();
+    const plan = location.state?.plan || null;
 
-    const [error, setError] = useState('');
-    const [verified, setVerified] = useState(false); // Tracks if user clicked "I Verified"
-    const [submitting, setSubmitting] = useState(false);
+    const [form, setForm] = useState({ ...EMPTY_FORM, ...initial });
+    const [errors, setErrors] = useState({});
+    const [verifyError, setVerifyError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [result, setResult] = useState(null); // { status, kycId, panMasked, nameOnPanMasked }
+    const [consents, setConsents] = useState({});
 
-    const handleVerify = (e) => {
-        e.preventDefault();
+    const verified = result?.status === 'VERIFIED';
+    const allConsented = CONSENTS.every((c) => consents[c.id]);
+    const canProceed = verified && allConsented;
 
-        // Basic format check
-        if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan.toUpperCase())) {
-            setError('Invalid PAN format (e.g., ABCDE1234F)');
-            return;
-        }
-        if (!dob || !firstName || !lastName || !email || !phone || !address || !postcode) {
-            setError('Please fill in all required fields marked with *');
-            return;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Please enter a valid email address.'); return; }
-        if (!/^\d{10}$/.test(phone)) { setError('Phone number must be exactly 10 digits.'); return; }
-        if (!/^\d{6}$/.test(postcode)) { setError('PIN code must be exactly 6 digits.'); return; }
-
-        setError('');
-
-        // Open the official Income Tax "Verify Your PAN" page in a new tab
-        window.open(PAN_CHECK_URL, '_blank', 'noopener,noreferrer');
-        setVerified(true); // reveal the in-page "next steps" panel + continue button
-        setTimeout(() => nextRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    const setField = (name) => (e) => {
+        let value = e.target.value;
+        if (name === 'pan') value = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (name === 'phone' || name === 'postcode') value = value.replace(/\D/g, '');
+        setForm((f) => ({ ...f, [name]: value }));
+        setErrors((er) => ({ ...er, [name]: undefined }));
     };
 
-    const goToPayment = () => {
-        const billing = { firstName, lastName, email, phone, address, town, postcode, state, country, pan: pan.toUpperCase() };
-        saveCheckout({ billing });
-        // No plan chosen (page opened directly): send them to pick one first.
-        if (!plan) {
-            navigate('/', { state: { scrollTo: 'pricing' } });
+    const validate = () => {
+        const er = {};
+        if (!form.firstName.trim()) er.firstName = 'Required';
+        if (!form.lastName.trim()) er.lastName = 'Required';
+        if (!EMAIL_REGEX.test(form.email)) er.email = 'Enter a valid email';
+        if (form.phone.length !== 10) er.phone = 'Enter a 10-digit mobile number';
+        if (!form.address.trim()) er.address = 'Required';
+        if (!form.town.trim()) er.town = 'Required';
+        if (!form.state) er.state = 'Select your state';
+        if (form.postcode.length !== 6) er.postcode = 'Enter a 6-digit PIN code';
+        if (!PAN_REGEX.test(form.pan)) er.pan = 'Invalid PAN format (e.g., ABCDE1234F)';
+        if (!form.dob) er.dob = 'Required';
+        setErrors(er);
+        return Object.keys(er).length === 0;
+    };
+
+    const handleVerify = async () => {
+        if (loading || verified) return;
+        setVerifyError('');
+        if (!validate()) {
+            setVerifyError('Please correct the highlighted fields.');
             return;
         }
-        navigate('/checkout', { state: { planId: plan.id, billing } });
-        window.scrollTo({ top: 0 });
+
+        setResult(null);
+        setLoading(true);
+        try {
+            const { data } = await verifyPanCallable(form);
+            setResult(data);
+            if (data.status === 'VERIFIED') {
+                showToast('PAN verified successfully!');
+            } else {
+                setVerifyError(STATUS_MESSAGES[data.status] || 'PAN verification failed. Please try again.');
+            }
+        } catch (err) {
+            console.error('PAN verification error:', err);
+            // HttpsError messages from the function are user-friendly; network errors are not.
+            const message = err?.code === 'functions/invalid-argument' || err?.code === 'functions/unavailable'
+                ? err.message
+                : 'Could not verify PAN right now. Please try again in a moment.';
+            if (import.meta.env.DEV) {
+                // Developer hint only (never shown on the live site)
+                console.warn(
+                    import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true'
+                        ? 'verifyPan failed: is the emulator running? Start it with `npm run emulators`.'
+                        : 'verifyPan failed: you are on `npm run dev`, which calls the real Firebase project where verifyPan is not deployed. For local testing use `npm run emulators` + `npm run dev:kyc`.',
+                    err?.code, err?.message
+                );
+            }
+            setVerifyError(message);
+            showToast(message, 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleEdit = () => {
+        setResult(null);
+        setVerifyError('');
     };
 
     const handleContinue = () => {
-        if (submitting) return;
-        setSubmitting(true);
-
-        const fullName = `${firstName} ${lastName}`.trim();
-        const payload = {
-            'Full Name': fullName,
-            'PAN': pan.toUpperCase(),
-            'Date of Birth': dob,
-            email,                                   // FormSubmit uses this as Reply-To
-            'Phone': phone,
-            'Address (as per Aadhaar)': address,
-            'Town / City': town,
-            'Postcode': postcode,
-            'State': state,
-            'Country': country,
-            'Selected Plan': plan ? `${plan.name} (${formatINRShort(plan.price)} / ${plan.duration})` : 'Not selected',
-            'PAN check': 'Client confirmed they checked PAN on the Income Tax portal (not auto-verified)',
-            _subject: `New KYC submission — ${fullName} (${pan.toUpperCase()})`,
-            _template: 'table',
-            _captcha: 'false',
-        };
-
-        // Send the details, but never block the client from reaching payment.
-        const timeout = new Promise((resolve) => setTimeout(resolve, 6000));
-        const send = fetch(KYC_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(payload),
-        }).catch(() => {});
-
-        Promise.race([send, timeout]).finally(() => {
-            setSubmitting(false);
-            goToPayment();
-        });
+        if (!canProceed) return;
+        // Your Razorpay/Cashfree payment function
+        // loadRazorpayAndPay();
+        window.location.href = `/payment?kyc=${encodeURIComponent(result.kycId)}`;
     };
+
+    const locked = loading || verified;
+
+    const field = (name, label, { type = 'text', required = true, placeholder, full, ...rest } = {}) => (
+        <div className={`kyc-field ${full ? 'kyc-field-full' : ''} ${errors[name] ? 'has-error' : ''}`}>
+            <label htmlFor={`kyc-${name}`}>
+                {label} {required && <span className="kyc-req">*</span>}
+            </label>
+            <input
+                id={`kyc-${name}`}
+                type={type}
+                value={form[name]}
+                onChange={setField(name)}
+                placeholder={placeholder}
+                {...rest}
+            />
+            {errors[name] && <span className="kyc-field-error">{errors[name]}</span>}
+        </div>
+    );
 
     const panValid = /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan);
     const step = verified ? 2 : 1;
 
     return (
         <div className="kyc-page">
-            {/* ---------- Hero ---------- */}
-            <section className="kyc-hero">
-                <div className="kyc-orb kyc-orb-a" aria-hidden="true" />
-                <div className="kyc-orb kyc-orb-b" aria-hidden="true" />
-                <div className="kyc-hero-inner">
-                    <div className="kyc-shield"><Icon name="shield" /></div>
-                    <h1 className="kyc-title">Identity Verification</h1>
-                    <p className="kyc-sub">A quick, SEBI-mandated KYC step before your subscription begins.</p>
-                    {plan && (
-                        <div className="kyc-plan">
-                            <span className="kyc-plan-label">Selected plan</span>
-                            <strong>{plan.name}</strong>
-                            <span className="kyc-plan-sep" />
-                            <span>{formatINRShort(plan.price)} / {plan.duration}</span>
-                        </div>
-                    )}
-                </div>
-            </section>
-
-            <div className="kyc-wrap">
-                {/* ---------- Stepper ---------- */}
-                <ol className="kyc-steps" aria-label="Progress">
-                    {['Your Details', 'PAN Check', 'Payment'].map((label, i) => {
-                        const n = i + 1;
-                        const state = n < step ? 'done' : n === step ? 'active' : 'todo';
-                        return (
-                            <li key={label} className={`kyc-step is-${state}`} aria-current={state === 'active' ? 'step' : undefined}>
-                                <span className="kyc-step-dot">{state === 'done' ? '✓' : n}</span>
-                                <span className="kyc-step-label">{label}</span>
-                            </li>
-                        );
-                    })}
-                </ol>
-
-                {/* ---------- Compliance note ---------- */}
-                <div className="kyc-note">
-                    <div className="kyc-note-icon"><Icon name="id" /></div>
-                    <div>
-                        <h3>SEBI Compliance Requirement</h3>
-                        <p><strong>Step 1:</strong> As per SEBI regulations, PAN verification is mandatory for all investment accounts in India. This helps ensure compliance with KYC (Know Your Customer) norms.</p>
-                        <p><strong>Step 2:</strong> After PAN verification, you need to accept Terms &amp; Conditions via E-Sign to proceed with payment.</p>
-                    </div>
+            <div className="container">
+                <div className="kyc-header">
+                    <h1 className="kyc-title">Checkout</h1>
+                    <ol className="kyc-steps">
+                        <li className="done">Choose Plan</li>
+                        <li className={verified ? 'done' : 'active'}>Identity Verification</li>
+                        <li className={verified ? 'active' : ''}>Agreement &amp; Payment</li>
+                    </ol>
                 </div>
 
-                <form className="kyc-card" onSubmit={handleVerify} noValidate>
-                    {/* Personal */}
-                    <fieldset className="kyc-section">
-                        <legend><span className="kyc-sec-icon"><Icon name="user" /></span>Personal Details</legend>
-                        <div className="kyc-grid">
-                            <label className="kyc-field">
-                                <span>First Name <em>*</em></span>
-                                <div className="kyc-input"><Icon name="user" /><input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="As on PAN card" autoComplete="given-name" /></div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>Last Name <em>*</em></span>
-                                <div className="kyc-input"><Icon name="user" /><input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="As on PAN card" autoComplete="family-name" /></div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>Email <em>*</em></span>
-                                <div className="kyc-input"><Icon name="mail" /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>Phone <em>*</em></span>
-                                <div className="kyc-input kyc-phone">
-                                    <span className="kyc-prefix">+91</span>
-                                    <input type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" autoComplete="tel-national" />
-                                    {phone.length === 10 && <span className="kyc-ok" aria-hidden="true">✓</span>}
+                <div className="kyc-layout">
+                    {/* LEFT: billing + identification */}
+                    <div className="kyc-main">
+                        <section className="kyc-card">
+                            <div className="kyc-card-head">
+                                <span className="kyc-card-num">1</span>
+                                <div>
+                                    <h2>Billing Details</h2>
+                                    <p>Enter your name exactly as printed on your PAN card.</p>
                                 </div>
-                            </label>
-                        </div>
-                    </fieldset>
-
-                    {/* Address */}
-                    <fieldset className="kyc-section">
-                        <legend><span className="kyc-sec-icon"><Icon name="pin" /></span>Address <small>(as per Aadhaar)</small></legend>
-                        <label className="kyc-field">
-                            <span>Full Address <em>*</em></span>
-                            <div className="kyc-input kyc-textarea"><Icon name="pin" /><textarea rows="3" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House / flat no., street, locality" autoComplete="street-address" /></div>
-                        </label>
-                        <div className="kyc-grid">
-                            <label className="kyc-field">
-                                <span>Town / City</span>
-                                <div className="kyc-input"><Icon name="city" /><input value={town} onChange={(e) => setTown(e.target.value)} placeholder="City" autoComplete="address-level2" /></div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>PIN Code <em>*</em></span>
-                                <div className="kyc-input">
-                                    <Icon name="pin" />
-                                    <input inputMode="numeric" value={postcode} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit PIN" autoComplete="postal-code" />
-                                    {postcode.length === 6 && <span className="kyc-ok" aria-hidden="true">✓</span>}
-                                </div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>State</span>
-                                <div className="kyc-input kyc-select">
-                                    <select value={state} onChange={(e) => setState(e.target.value)}>
-                                        <option value="">Select a state…</option>
-                                        {INDIAN_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-                                    </select>
-                                </div>
-                            </label>
-                            <label className="kyc-field">
-                                <span>Country</span>
-                                <div className="kyc-input kyc-select">
-                                    <select value={country} onChange={(e) => setCountry(e.target.value)}>
-                                        <option value="India">India</option>
-                                    </select>
-                                </div>
-                            </label>
-                        </div>
-                    </fieldset>
-
-                    {/* Identity */}
-                    <fieldset className="kyc-section">
-                        <legend><span className="kyc-sec-icon"><Icon name="id" /></span>Identity</legend>
-                        <div className="kyc-grid kyc-grid-id">
-                            <label className="kyc-field">
-                                <span>PAN Number <em>*</em></span>
-                                <div className={`kyc-pan ${panValid ? 'is-valid' : ''}`}>
-                                    <input
-                                        className="kyc-pan-input"
-                                        value={pan}
-                                        onChange={(e) => setPan(cleanPan(e.target.value))}
-                                        maxLength={10}
-                                        autoComplete="off"
-                                        spellCheck="false"
-                                        autoCapitalize="characters"
-                                        aria-label="PAN number, 5 letters, 4 digits, 1 letter"
-                                    />
-                                    <div className="kyc-pan-boxes" aria-hidden="true">
-                                        {PAN_PATTERN.split('').map((kind, i) => (
-                                            <span key={i} className={`kyc-pan-box ${pan[i] ? 'is-filled' : ''} ${i === pan.length ? 'is-caret' : ''} ${i === 4 || i === 8 ? 'gap-after' : ''}`}>
-                                                {pan[i] || (kind === 'A' ? 'A' : '0')}
-                                            </span>
-                                        ))}
-                                        <span className="kyc-pan-check">{panValid ? '✓' : ''}</span>
-                                    </div>
-                                </div>
-                                <small className="kyc-hint">5 letters · 4 digits · 1 letter — e.g. ABCDE1234F</small>
-                            </label>
-                            <div className="kyc-field">
-                                <span>Date of Birth <em>*</em></span>
-                                <DatePicker
-                                    className="dp-form kyc-dob"
-                                    value={dob}
-                                    onChange={setDob}
-                                    placeholder="Select your date of birth"
-                                    ariaLabel="Date of birth"
-                                    maxDate={new Date().toLocaleDateString('en-CA')}
-                                    initialView="years"
-                                    defaultViewDate="1990-01-01"
-                                />
-                                <small className="kyc-hint">As printed on your PAN card</small>
                             </div>
+
+                            <fieldset disabled={locked} className="kyc-grid">
+                                {field('firstName', 'First Name (as per PAN)', { autoComplete: 'given-name' })}
+                                {field('lastName', 'Last Name (as per PAN)', { autoComplete: 'family-name' })}
+                                {field('email', 'Email Address', { type: 'email', autoComplete: 'email' })}
+                                {field('phone', 'Mobile Number', { type: 'tel', inputMode: 'numeric', maxLength: 10, placeholder: '10-digit mobile number', autoComplete: 'tel-national' })}
+
+                                <div className={`kyc-field kyc-field-full ${errors.address ? 'has-error' : ''}`}>
+                                    <label htmlFor="kyc-address">Address (as per Aadhaar) <span className="kyc-req">*</span></label>
+                                    <textarea id="kyc-address" rows="3" value={form.address} onChange={setField('address')} placeholder="House no., street, area" autoComplete="street-address" />
+                                    {errors.address && <span className="kyc-field-error">{errors.address}</span>}
+                                </div>
+
+                                {field('town', 'Town / City', { autoComplete: 'address-level2' })}
+
+                                <div className={`kyc-field ${errors.state ? 'has-error' : ''}`}>
+                                    <label htmlFor="kyc-state">State <span className="kyc-req">*</span></label>
+                                    <select id="kyc-state" value={form.state} onChange={setField('state')}>
+                                        <option value="">Select state</option>
+                                        {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                    {errors.state && <span className="kyc-field-error">{errors.state}</span>}
+                                </div>
+
+                                {field('postcode', 'PIN Code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
+                                {field('country', 'Country', { readOnly: true })}
+                            </fieldset>
+                        </section>
+
+                        <section className={`kyc-card kyc-id-card ${verified ? 'is-verified' : ''}`}>
+                            <div className="kyc-card-head">
+                                <span className="kyc-card-num">2</span>
+                                <div>
+                                    <h2>Identification Verification</h2>
+                                    <p>As per SEBI regulations, PAN verification is mandatory before subscribing to research services.</p>
+                                </div>
+                                {verified && <span className="kyc-badge">✓ Verified</span>}
+                            </div>
+
+                            <fieldset disabled={locked} className="kyc-grid">
+                                {field('pan', 'PAN Number', { maxLength: 10, placeholder: 'ABCDE1234F', className: 'kyc-pan-input', autoComplete: 'off' })}
+                                {field('dob', 'Date of Birth (as per PAN)', { type: 'date', max: new Date().toISOString().slice(0, 10) })}
+                            </fieldset>
+
+                            {verified ? (
+                                <div className="kyc-result success">
+                                    <div className="kyc-result-icon">✓</div>
+                                    <div className="kyc-result-body">
+                                        <strong>PAN verified successfully</strong>
+                                        <span>PAN: {result.panMasked}</span>
+                                        {result.nameOnPanMasked && <span>Name as per PAN: {result.nameOnPanMasked}</span>}
+                                    </div>
+                                    <button type="button" className="kyc-link-btn" onClick={handleEdit}>Edit details</button>
+                                </div>
+                            ) : (
+                                <>
+                                    {verifyError && (
+                                        <div className="kyc-result error" role="alert">
+                                            <div className="kyc-result-icon">!</div>
+                                            <div className="kyc-result-body"><span>{verifyError}</span></div>
+                                        </div>
+                                    )}
+                                    <Button variant="primary" className="kyc-verify-btn" onClick={handleVerify} disabled={loading}>
+                                        {loading ? <><span className="kyc-spinner" /> Verifying…</> : 'Verify PAN'}
+                                    </Button>
+                                </>
+                            )}
+
+                            <p className="kyc-secure-note">🔒 Your PAN is checked instantly against Income Tax Department records and stored securely.</p>
+                        </section>
+                    </div>
+
+                    {/* RIGHT: order summary + consents */}
+                    <aside className="kyc-summary">
+                        <div className="kyc-card kyc-summary-card">
+                            <h2 className="kyc-summary-title">Your Order</h2>
+
+                            {plan ? (
+                                <>
+                                    <div className="kyc-summary-row kyc-summary-plan">
+                                        <div>
+                                            <strong>{plan.name} Plan</strong>
+                                            <span>{plan.duration}</span>
+                                        </div>
+                                        <strong>{plan.price}</strong>
+                                    </div>
+                                    {plan.features?.length > 0 && (
+                                        <ul className="kyc-summary-features">
+                                            {plan.features.map((f) => <li key={f}>✓ {f}</li>)}
+                                        </ul>
+                                    )}
+                                    <div className="kyc-summary-row kyc-summary-total">
+                                        <span>Total</span>
+                                        <strong>{plan.price}</strong>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="kyc-summary-empty">
+                                    <p>No plan selected.</p>
+                                    <button type="button" className="kyc-link-btn" onClick={() => navigate('/', { state: { scrollTo: 'pricing' } })}>
+                                        Choose a plan →
+                                    </button>
+                                </div>
+                            )}
+
+                            <div className="kyc-consents">
+                                {CONSENTS.map((c) => (
+                                    <label key={c.id} className="kyc-consent">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!consents[c.id]}
+                                            onChange={(e) => setConsents((s) => ({ ...s, [c.id]: e.target.checked }))}
+                                        />
+                                        <span>{c.label}</span>
+                                    </label>
+                                ))}
+                            </div>
+
+                            <Button variant="primary" className="kyc-proceed-btn" onClick={handleContinue} disabled={!canProceed}>
+                                Proceed to Payment →
+                            </Button>
+                            {!verified && <p className="kyc-hint">Verify your PAN to continue.</p>}
+                            {verified && !allConsented && <p className="kyc-hint">Please accept all declarations to continue.</p>}
                         </div>
-                    </fieldset>
-
-                    {error && <p className="kyc-error" role="alert">{error}</p>}
-
-                    <button type="submit" className="kyc-submit">
-                        <Icon name="shield" />
-                        {verified ? 'Re-open Income Tax PAN Check' : 'Check PAN on Income Tax Portal'}
-                    </button>
-                </form>
-
-                {/* ---------- Next step ---------- */}
-                <div ref={nextRef} className={`kyc-next ${verified ? 'is-ready' : ''}`}>
-                    {verified ? (
-                        <>
-                            <h3>Next: verify on the Income Tax portal</h3>
-                            <p className="kyc-next-sub">The official “Verify Your PAN” page has opened in a new tab. Enter these details there:</p>
-                            <ol className="kyc-next-list">
-                                <li><span>PAN</span><strong>{pan}</strong></li>
-                                <li><span>Full name</span><strong>As printed on your PAN card</strong></li>
-                                <li><span>Date of birth</span><strong>{dmy(dob)}</strong></li>
-                                <li><span>Mobile</span><strong>Receive the OTP and verify</strong></li>
-                            </ol>
-                            <p className="kyc-next-sub">Once the portal confirms your PAN, continue below.</p>
-                            <button type="button" className="kyc-continue" onClick={handleContinue} disabled={submitting}>
-                                {submitting ? 'Saving your details…' : 'I Have Checked My PAN → Continue to Payment'}
-                            </button>
-                            <a className="kyc-reopen" href={PAN_CHECK_URL} target="_blank" rel="noopener noreferrer">Tab didn’t open? Open the Income Tax page ↗</a>
-                        </>
-                    ) : (
-                        <p>After clicking “Check PAN on Income Tax Portal”, follow the steps on the government page.</p>
-                    )}
+                    </aside>
                 </div>
-
-                <p className="kyc-foot">
-                    <Icon name="shield" />
-                    Your PAN is checked on the official Income Tax portal — free and secure. We never ask for your Income Tax password or OTP.
-                </p>
             </div>
         </div>
     );
+};
+
+// Checkout requires login: the KYC record is linked to the user's account.
+const PANVerification = () => {
+    const location = useLocation();
+    const { user, profile, loading } = useAuth();
+
+    if (loading) {
+        return <div className="kyc-page"><div className="container"><p className="kyc-hint">Loading…</p></div></div>;
+    }
+    if (!user) {
+        return <Navigate to="/auth" replace state={{ from: '/pan-verification', plan: location.state?.plan }} />;
+    }
+
+    // Pre-fill from the account (user can still edit to match the PAN card exactly)
+    const fullName = (profile?.name || user.displayName || '').trim();
+    const [firstName = '', ...rest] = fullName.split(/\s+/);
+    const initial = {
+        firstName,
+        lastName: rest.join(' '),
+        email: user.email || '',
+        phone: (profile?.phone || '').replace(/\D/g, '').slice(-10),
+    };
+    return <PANVerificationForm key={user.uid} initial={initial} />;
 };
 
 export default PANVerification;

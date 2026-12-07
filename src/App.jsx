@@ -5,6 +5,23 @@ import Header from './screens/Header'
 import Footer from './screens/Footer'
 import lazyPage from './components/lazyPage'
 import { GOOGLE_CLIENT_ID } from './constants'
+import LoginPage from './screens/LoginPage'
+import SignupPage from './screens/SignupPage'
+import ForgotPasswordPage from './screens/ForgotPasswordPage'
+import BankAccountDetails from './screens/DisclaimerPages/BankAccountDetails'
+import RegisteredResearchAnalyst from './screens/DisclaimerPages/RegisteredResearchAnalyst'
+import CodeOfConduct from './screens/DisclaimerPages/CodeOfConduct'
+import ComplaintsData from './screens/DisclaimerPages/ComplaintsData'
+import EscalationMatrix from './screens/DisclaimerPages/EscalationMatrix'
+import GeneralDisclaimer from './screens/DisclaimerPages/GeneralDisclaimer'
+import GrievanceRedressal from './screens/DisclaimerPages/GrievanceRedressal'
+import InvestorCharter from './screens/DisclaimerPages/InvestorCharter'
+import PrivacyPolicy from './screens/DisclaimerPages/PrivacyPolicy'
+import StandardDisclosures from './screens/DisclaimerPages/StandardDisclosures'
+import TermsOfUse from './screens/DisclaimerPages/TermsOfUse'
+import Refund from './screens/DisclaimerPages/Refund'
+import MITC from './screens/DisclaimerPages/MITC'
+import PANVerification from './screens/PANVerification'
 import './App.css'
 
 // Each page's code loads only when needed (see components/lazyPage.jsx).
@@ -82,6 +99,7 @@ function RootLayout() {
 
 
 import { ToastProvider, useToast } from './components/ToastContext';
+import { AuthProvider } from './components/AuthContext';
 import ScrollToTop from './components/ScrollToTop';
 import SeoManager from './components/SeoManager';
 
@@ -167,7 +185,9 @@ function AppContent() {
 function App() {
   return (
     <ToastProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </ToastProvider>
   );
 }

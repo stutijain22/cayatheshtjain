@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Section from '../components/Section';
 import Reveal from '../components/Reveal';
 import { PLANS, GST, formatINRShort, saveCheckout } from '../data/plans';
+import { useAuth } from '../components/AuthContext';
+import { useToast } from '../components/ToastContext';
 import './Project.css';
 import './Pricing.css';
 

@@ -3496,6 +3496,15 @@ textarea.frosted-input-v2 {
 .ecosystem-card {
     --brand: var(--secondary);
     position: relative;
+/* Footer: Open an account with Zerodha */
+.footer-broker-v4 {
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 0;
+    animation: fadeInV4 0.9s ease-out;
+}
+
+.footer-broker-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4786,4 +4795,635 @@ textarea.frosted-input-v2 {
     font-weight: 500;
     line-height: 1.5;
     text-align: left;
+    gap: 0.6rem;
+}
+
+.footer-broker-label {
+    margin: 0;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.footer-broker-name {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+}
+
+.footer-broker-btn {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.6rem 1.8rem;
+    background: #ffffff;
+    color: var(--primary);
+    font-weight: 700;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.footer-broker-btn:hover {
+    background: var(--secondary);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .footer-broker-name {
+        font-size: 1.6rem;
+    }
+}
+
+/* =========================================
+   KYC / Identification Verification (checkout)
+   ========================================= */
+.kyc-page {
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 50%, #f8fafc 100%);
+    padding: 3rem 0 4rem;
+    min-height: calc(100vh - var(--nav-height));
+}
+
+.kyc-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.kyc-title {
+    font-size: var(--font-3xl);
+    color: var(--primary);
+    margin: 0;
+}
+
+.kyc-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: kyc-step;
+}
+
+.kyc-steps li {
+    counter-increment: kyc-step;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem 0.45rem 0.45rem;
+    border-radius: 50px;
+    background: #ffffff;
+    border: 1px solid rgba(43, 103, 119, 0.15);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.kyc-steps li::before {
+    content: counter(kyc-step);
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 0.8rem;
+}
+
+.kyc-steps li.active {
+    color: var(--primary);
+    border-color: var(--secondary);
+}
+
+.kyc-steps li.active::before {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    color: #ffffff;
+}
+
+.kyc-steps li.done {
+    color: var(--secondary);
+}
+
+.kyc-steps li.done::before {
+    content: '✓';
+    background: var(--secondary);
+    color: #ffffff;
+}
+
+.kyc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 1.75rem;
+    align-items: start;
+}
+
+.kyc-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    min-width: 0;
+}
+
+.kyc-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: 0 20px 60px rgba(43, 103, 119, 0.08);
+    border: 1px solid rgba(43, 103, 119, 0.1);
+}
+
+.kyc-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.kyc-card-head h2 {
+    margin: 0 0 0.25rem;
+    font-size: var(--font-xl);
+    color: var(--primary);
+}
+
+.kyc-card-head p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.kyc-card-num {
+    flex-shrink: 0;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.kyc-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 0.35rem 0.9rem;
+    border-radius: 50px;
+    background: rgba(82, 171, 152, 0.15);
+    color: var(--secondary);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.kyc-id-card {
+    border: 2px solid rgba(82, 171, 152, 0.35);
+}
+
+.kyc-id-card.is-verified {
+    border-color: var(--secondary);
+}
+
+.kyc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.25rem;
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.kyc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.kyc-field-full {
+    grid-column: 1 / -1;
+}
+
+.kyc-field label {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.kyc-req {
+    color: #e74c3c;
+}
+
+.kyc-field input,
+.kyc-field select,
+.kyc-field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(43, 103, 119, 0.2);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: #1e293b;
+    background: #ffffff;
+    transition: all 0.3s ease;
+    resize: vertical;
+}
+
+.kyc-field input:focus,
+.kyc-field select:focus,
+.kyc-field textarea:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(82, 171, 152, 0.15);
+}
+
+.kyc-field input:disabled,
+.kyc-field select:disabled,
+.kyc-field textarea:disabled,
+.kyc-field input[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.kyc-field.has-error input,
+.kyc-field.has-error select,
+.kyc-field.has-error textarea {
+    border-color: #e74c3c;
+}
+
+.kyc-field-error {
+    color: #e74c3c;
+    font-size: 0.8rem;
+}
+
+.kyc-pan-input {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+.kyc-verify-btn {
+    margin-top: 1.5rem;
+    min-width: 200px;
+}
+
+.kyc-page .cta-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.kyc-spinner {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: kyc-spin 0.8s linear infinite;
+}
+
+@keyframes kyc-spin {
+    to { transform: rotate(360deg); }
+}
+
+.kyc-result {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+}
+
+.kyc-result.success {
+    background: rgba(82, 171, 152, 0.1);
+    border: 1px solid rgba(82, 171, 152, 0.4);
+}
+
+.kyc-result.error {
+    background: rgba(231, 76, 60, 0.07);
+    border: 1px solid rgba(231, 76, 60, 0.35);
+    color: #b03a2e;
+}
+
+.kyc-result-icon {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #ffffff;
+    background: var(--secondary);
+}
+
+.kyc-result.error .kyc-result-icon {
+    background: #e74c3c;
+}
+
+.kyc-result-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    min-width: 0;
+}
+
+.kyc-result.success .kyc-result-body {
+    color: var(--primary);
+}
+
+.kyc-link-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--secondary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.kyc-link-btn:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.kyc-secure-note {
+    margin: 1.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.kyc-summary {
+    position: sticky;
+    top: calc(var(--nav-height) + 1rem);
+}
+
+.kyc-summary-title {
+    margin: 0 0 1.25rem;
+    font-size: var(--font-xl);
+    color: var(--primary);
+}
+
+.kyc-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    color: var(--primary);
+}
+
+.kyc-summary-plan div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.kyc-summary-plan span {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.kyc-summary-features {
+    list-style: none;
+    margin: 1rem 0;
+    padding: 1rem 0;
+    border-top: 1px dashed rgba(43, 103, 119, 0.2);
+    border-bottom: 1px dashed rgba(43, 103, 119, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+.kyc-summary-total {
+    font-size: 1.15rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(43, 103, 119, 0.12);
+}
+
+.kyc-summary-empty {
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: var(--text-muted);
+}
+
+.kyc-summary-empty p {
+    margin: 0 0 0.5rem;
+}
+
+.kyc-summary-empty .kyc-link-btn {
+    margin-left: 0;
+}
+
+.kyc-consents {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.kyc-consent {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #475569;
+    cursor: pointer;
+}
+
+.kyc-consent input {
+    margin-top: 0.2rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+    accent-color: var(--secondary);
+}
+
+.kyc-consent a {
+    color: var(--secondary);
+    font-weight: 600;
+}
+
+.kyc-proceed-btn {
+    width: 100%;
+}
+
+.kyc-hint {
+    margin: 0.75rem 0 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 960px) {
+    .kyc-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kyc-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .kyc-page {
+        padding: 2rem 0 3rem;
+    }
+
+    .kyc-card {
+        padding: 1.35rem;
+        border-radius: 18px;
+    }
+
+    .kyc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kyc-card-head {
+        flex-wrap: wrap;
+    }
+
+    .kyc-badge {
+        margin-left: 0;
+    }
+
+    .kyc-verify-btn {
+        width: 100%;
+    }
+
+    .kyc-result {
+        flex-wrap: wrap;
+    }
+
+    .kyc-steps li {
+        font-size: 0.8rem;
+    }
+}
+
+/* =========================================
+   Firebase Auth: social buttons, messages, subscribed badge
+   ========================================= */
+.auth-submit-btn {
+    width: 100%;
+}
+
+.auth-form .cta-button:disabled,
+.social-auth-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.social-auth-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.social-auth-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.social-auth-btn svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex-shrink: 0;
+}
+
+.social-auth-btn.google {
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid rgba(43, 103, 119, 0.25);
+}
+
+.social-auth-btn.google:hover:not(:disabled) {
+    border-color: var(--secondary);
+    background: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(43, 103, 119, 0.12);
+}
+
+.social-auth-btn.apple {
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid #000000;
+}
+
+.social-auth-btn.apple:hover:not(:disabled) {
+    background: #1f1f1f;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.auth-error,
+.auth-success {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.auth-error {
+    background: rgba(231, 76, 60, 0.08);
+    border: 1px solid rgba(231, 76, 60, 0.35);
+    color: #b03a2e;
+}
+
+.auth-success {
+    background: rgba(82, 171, 152, 0.1);
+    border: 1px solid rgba(82, 171, 152, 0.4);
+    color: var(--primary);
+}
+
+.nav-user-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.subscribed-badge {
+    padding: 0.35rem 0.8rem;
+    border-radius: 50px;
+    background: rgba(82, 171, 152, 0.15);
+    color: var(--secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
 }

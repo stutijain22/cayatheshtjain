@@ -1,11 +1,18 @@
+// Firebase project: cayatheshtjain (Firebase console → Project settings → General → Your apps)
+// These are public client keys — safe to ship in frontend code. Access is controlled by
+// firestore.rules and the Cloud Functions, not by keeping these secret.
+// Firebase itself is initialised once in ./firebase.js — don't call initializeApp here.
 export const firebaseConfig = {
-    apiKey: "AIzaSyBHqgRjYU0KhReK4rrf7zmoRPM5HeGmSkI",
-    authDomain: "fir-6c1ad.firebaseapp.com",
-    projectId: "fir-6c1ad",
-    storageBucket: "fir-6c1ad.firebasestorage.app",
-    messagingSenderId: "1006164721042",
-    appId: "1:1006164721042:web:312954fa7b768ec8b9154b",
-    measurementId: "G-BJ0LQ60S32"
+    apiKey: "AIzaSyCOKPYNSYvqj-V2Fn5haB5b7LV3dmegVG0",
+    authDomain: "cayatheshtjain.firebaseapp.com",
+    projectId: "cayatheshtjain",
+    storageBucket: "cayatheshtjain.firebasestorage.app",
+    messagingSenderId: "988588902431",
+    appId: "1:988588902431:web:691b3883bfa4702fd0ed2a",
+    measurementId: "G-7J24R5ZDRG"
 };
 
-export const VAPID_KEY = "BNX98rZ3GPy8HITdN6HzhR5_kZO3_RkRyZd28jf_63NT1lPfp9gDkpn0QJVC-0UqHqouT0CeOKxqcWF2TbLnuA4"; 
+// Web Push key for notifications:
+// Firebase console → Project settings → Cloud Messaging → Web Push certificates → Generate key pair
+// Paste the "Key pair" value here. Push notifications stay off until it is set.
+export const VAPID_KEY = "BNx8RR3up78OQUX_JpWBn9KoLumGGANY1oDiv7sbb-N7xHdKSfuIL8Zk-g5MTd9XZrOht2byahGzlYRwy29b12c";
