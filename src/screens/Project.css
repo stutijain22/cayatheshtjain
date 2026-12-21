@@ -1742,6 +1742,79 @@ textarea.frosted-input-v2 {
     min-height: 120px;
     resize: none;
     padding-top: 1.2rem;
+    font-family: inherit;
+}
+
+/* Contact form: tablet & mobile */
+@media (max-width: 768px) {
+    .contact-section-v2 {
+        min-height: auto;
+        padding: 4rem 0;
+    }
+
+    .contact-content-v2 {
+        padding: 0 1rem;
+    }
+
+    .contact-content-v2::before,
+    .contact-content-v2::after {
+        width: 200px;
+        height: 200px;
+    }
+
+    .contact-header-v2 {
+        margin-bottom: 2rem;
+    }
+
+    .contact-form-glass-card {
+        border-radius: 24px;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .contact-form-v2,
+    .form-grid-v2 {
+        gap: 1rem;
+    }
+
+    .form-footer-v2 {
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-grid-v2 {
+        grid-template-columns: 1fr;
+    }
+
+    .input-container-v2.full-width {
+        grid-column: auto;
+    }
+
+    .frosted-input-v2 {
+        border-radius: 16px;
+        padding: 1rem 1rem 1rem 3rem;
+        font-size: 1rem; /* 16px+ stops iOS from zooming in on focus */
+    }
+
+    .input-icon-v2 {
+        left: 1rem;
+        width: 18px;
+        height: 18px;
+    }
+
+    textarea.frosted-input-v2 {
+        min-height: 110px;
+    }
+}
+
+@media (max-width: 380px) {
+    .contact-content-v2 {
+        padding: 0 0.75rem;
+    }
+
+    .contact-form-glass-card {
+        padding: 1.25rem 1rem;
+    }
 }
 
 .form-footer-v2 {

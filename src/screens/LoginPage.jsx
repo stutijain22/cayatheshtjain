@@ -17,7 +17,7 @@ const LoginPage = () => {
 
     // Where to go after login (e.g. back to checkout with the chosen plan)
     const from = location.state?.from || '/';
-    const goNext = () => navigate(from, { replace: true, state: location.state?.plan ? { plan: location.state.plan } : undefined });
+    const goNext = () => navigate(from, { replace: true, state: location.state?.planId ? { planId: location.state.planId } : undefined });
 
     const run = async (signIn) => {
         setError('');

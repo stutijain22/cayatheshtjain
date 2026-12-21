@@ -1,5 +1,5 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
-const { defineString } = require('firebase-functions/params');
+const { defineString, defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
@@ -12,10 +12,15 @@ const db = getFirestore();
 // Set in functions/.env  ->  KYC_PROVIDER=mock
 const KYC_PROVIDER = defineString('KYC_PROVIDER', { default: 'mock' });
 
-// When a real vendor is added:
-//   const { defineSecret } = require('firebase-functions/params');
-//   const KYC_API_KEY = defineSecret('KYC_API_KEY');
-// add `secrets: [KYC_API_KEY]` to the onCall options below and pass KYC_API_KEY.value() to the provider.
+// Cashfree Secure ID (KYC_PROVIDER=cashfree). CASHFREE_ENV is "sandbox" or "production" (functions/.env).
+// Keys are secrets, set once with:
+//   firebase functions:secrets:set CASHFREE_CLIENT_ID
+//   firebase functions:secrets:set CASHFREE_CLIENT_SECRET
+//   firebase functions:secrets:set CASHFREE_PUBLIC_KEY --data-file path/to/public_key.pem
+const CASHFREE_ENV = defineString('CASHFREE_ENV', { default: 'sandbox' });
+const CASHFREE_CLIENT_ID = defineSecret('CASHFREE_CLIENT_ID');
+const CASHFREE_CLIENT_SECRET = defineSecret('CASHFREE_CLIENT_SECRET');
+const CASHFREE_PUBLIC_KEY = defineSecret('CASHFREE_PUBLIC_KEY');
 
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,7 +47,11 @@ const maskName = (name) =>
 // "ABCPR1234B" -> "ABCPR****B"
 const maskPan = (pan) => pan.slice(0, 5) + '****' + pan.slice(9);
 
-exports.verifyPan = onCall({ region: 'asia-south1', maxInstances: 10 }, async (request) => {
+exports.verifyPan = onCall({
+    region: 'asia-south1',
+    maxInstances: 10,
+    secrets: [CASHFREE_CLIENT_ID, CASHFREE_CLIENT_SECRET, CASHFREE_PUBLIC_KEY],
+}, async (request) => {
     const d = request.data || {};
     const input = {
         pan: clean(d.pan, 10).toUpperCase(),
@@ -76,7 +85,13 @@ exports.verifyPan = onCall({ region: 'asia-south1', maxInstances: 10 }, async (r
     let result;
     try {
         const provider = getProvider(KYC_PROVIDER.value());
-        result = await provider.verifyPan({ pan: input.pan, fullName, dob: input.dob });
+        const config = KYC_PROVIDER.value() === 'cashfree' ? {
+            env: CASHFREE_ENV.value(),
+            clientId: CASHFREE_CLIENT_ID.value(),
+            clientSecret: CASHFREE_CLIENT_SECRET.value(),
+            publicKey: CASHFREE_PUBLIC_KEY.value(),
+        } : undefined;
+        result = await provider.verifyPan({ pan: input.pan, fullName, dob: input.dob, config });
     } catch (err) {
         logger.error('PAN provider error', { message: err.message });
         throw new HttpsError('unavailable', 'PAN verification service is unavailable. Please try again later.');
@@ -85,9 +100,10 @@ exports.verifyPan = onCall({ region: 'asia-south1', maxInstances: 10 }, async (r
     let status;
     if (!result || !result.valid) {
         status = 'INVALID_PAN';
-    } else if (!namesMatch(fullName, result.nameOnPan || '')) {
+    } else if (typeof result.nameMatch === 'boolean' ? !result.nameMatch : !namesMatch(fullName, result.nameOnPan || '')) {
+        // Providers that return the match themselves (Cashfree PAN Lite) set nameMatch / dobMatch.
         status = 'NAME_MISMATCH';
-    } else if (result.dob && result.dob !== input.dob) {
+    } else if (typeof result.dobMatch === 'boolean' ? !result.dobMatch : (result.dob && result.dob !== input.dob)) {
         status = 'DOB_MISMATCH';
     } else {
         status = 'VERIFIED';
@@ -97,6 +113,7 @@ exports.verifyPan = onCall({ region: 'asia-south1', maxInstances: 10 }, async (r
         ...input,
         panMasked: maskPan(input.pan),
         nameOnPan: result?.nameOnPan || null,
+        providerRef: result?.referenceId ?? null,
         status,
         provider: KYC_PROVIDER.value(),
         uid: request.auth?.uid || null,

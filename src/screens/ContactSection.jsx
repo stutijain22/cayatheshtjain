@@ -5,11 +5,22 @@ import Reveal from '../components/Reveal';
 import './Project.css';
 import LazyVideo from '../components/LazyVideo';
 
-// Inbox that receives "Get In Touch" form messages.
-// Delivered by FormSubmit (formsubmit.co): the first submission sends a one-time
-// activation email to this address — click "Activate Form" in it to start receiving messages.
-const CONTACT_TO_EMAIL = 'tradewithyathesht@gmail.com';
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_TO_EMAIL}`;
+// "Get In Touch" messages are saved as responses in a Google Form owned by
+// cayatheshtjain@gmail.com (turn on "Get email notifications for new responses" in the form).
+//
+// How to fill these in:
+// 1. Open the form > ⋮ menu > "Get pre-filled link", type any value in each field, click "Get link".
+// 2. The link looks like:
+//    https://docs.google.com/forms/d/e/<FORM_ID>/viewform?usp=pp_url&entry.111=..&entry.222=..
+// 3. Copy <FORM_ID> and each entry.<number> below.
+const GOOGLE_FORM_ID = '1FAIpQLScGjzyj2RqZxbSvczlnwVwjmeGtk0TjBprtQ_aWrtgRwtNiRw';
+const GOOGLE_FORM_ENDPOINT = `https://docs.google.com/forms/d/e/${GOOGLE_FORM_ID}/formResponse`;
+const GOOGLE_FORM_FIELDS = {
+    name: 'entry.2005620554',
+    email: 'entry.1045781291',
+    phone: 'entry.1166974658',
+    message: 'entry.839337160',
+};
 
 const ContactSection = () => {
     const form = useRef();
@@ -54,33 +65,39 @@ const ContactSection = () => {
             return;
         }
 
+        if (GOOGLE_FORM_ID.startsWith('PASTE_')) {
+            console.error('ContactSection: set GOOGLE_FORM_ID and GOOGLE_FORM_FIELDS first.');
+            setStatus('error');
+            return;
+        }
+
         const formData = new FormData(form.current);
-        const payload = {
-            name: formData.get('name'),
-            email: formData.get('email'),       // FormSubmit uses this as Reply-To
-            phone: formData.get('phone'),
-            message: formData.get('message'),
-            _subject: `New website enquiry from ${formData.get('name')}`,
-            _template: 'table',
-            _captcha: 'false',
-        };
+        const body = new URLSearchParams();
+        Object.entries(GOOGLE_FORM_FIELDS).forEach(([field, entryId]) => {
+            body.append(entryId, (formData.get(field) || '').toString().trim());
+        });
 
         setStatus('sending');
 
-        fetch(FORM_ENDPOINT, {
+        // Give up after 15s so the button never stays on "Processing..." forever
+        // (e.g. a blocked request or a slow network).
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+        // Google Forms sends no CORS headers, so the request must be 'no-cors'.
+        // The response is opaque: if fetch resolves, the request reached Google.
+        fetch(GOOGLE_FORM_ENDPOINT, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(payload),
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+            signal: controller.signal,
         })
-            .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data })))
-            .then(({ ok, data }) => {
-                if (ok && String(data.success) === 'true') {
-                    setStatus('success');
-                    setPhone('');
-                    form.current.reset();
-                } else {
-                    setStatus('error');
-                }
+            .finally(() => clearTimeout(timeoutId))
+            .then(() => {
+                setStatus('success');
+                setPhone('');
+                form.current.reset();
                 setTimeout(() => setStatus(''), 5000);
             })
             .catch(() => {

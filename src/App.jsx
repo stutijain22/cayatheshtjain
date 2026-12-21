@@ -1,10 +1,8 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
-import { GoogleOAuthProvider } from '@react-oauth/google'
 import Header from './screens/Header'
 import Footer from './screens/Footer'
 import lazyPage from './components/lazyPage'
-import { GOOGLE_CLIENT_ID } from './constants'
 import './App.css'
 
 // Each page's code loads only when needed (see components/lazyPage.jsx).
@@ -63,9 +61,6 @@ export function preloadAllPages() {
   return Promise.all([...new Set([...Object.values(PAGES), BlogArticlePage])].map((p) => p.preload()))
 }
 
-// Google sign-in loads Google's script, so it is only set up on the pages that use it.
-const withGoogle = (el) => <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{el}</GoogleOAuthProvider>
-
 function RootLayout() {
   return (
     <div className="app">
@@ -102,8 +97,8 @@ export function AppRoutes() {
         <Route path="/blog/:id" element={<BlogArticlePage />} />
         <Route path="/quiz" element={<QuizPage />} />
         <Route path="/quiz/:quizId" element={<QuizPage />} />
-        <Route path="/auth" element={withGoogle(<LoginPage />)} />
-        <Route path="/signup" element={withGoogle(<SignupPage />)} />
+        <Route path="/auth" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/bank-account-details" element={<BankAccountDetails />} />
         <Route path="/registered-research-analyst" element={<RegisteredResearchAnalyst />} />
@@ -127,7 +122,8 @@ export function AppRoutes() {
 
 function AppContent() {
   const { showToast } = useToast();
-
+ const [unlocked, setUnlocked] = useState(false);
+  const [pass, setPass] = useState('');
   React.useEffect(() => {
     // Notifications are set up after the page has finished loading, so they never slow it down.
     let cancelled = false
@@ -156,6 +152,23 @@ function AppContent() {
     return () => { cancelled = true; window.removeEventListener('load', kick) }
   }, [showToast]);
 
+ 
+
+  if (!unlocked) {
+    return (
+      <div style={{ textAlign: 'center', marginTop: '100px' }}>
+        <h2>Under Maintenance</h2>
+        <input 
+          type="password" 
+          placeholder="Enter Password" 
+          onChange={(e) => setPass(e.target.value)} 
+        />
+        <button onClick={() => pass === '2299' && setUnlocked(true)}>
+          Enter
+        </button>
+      </div>
+    );
+  }
   return (
     <BrowserRouter>
       <ScrollToTop />

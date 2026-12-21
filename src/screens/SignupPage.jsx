@@ -15,7 +15,7 @@ const SignupPage = () => {
     const [error, setError] = useState('');
 
     const from = location.state?.from || '/';
-    const goNext = () => navigate(from, { replace: true, state: location.state?.plan ? { plan: location.state.plan } : undefined });
+    const goNext = () => navigate(from, { replace: true, state: location.state?.planId ? { planId: location.state.planId } : undefined });
 
     const set = (key) => (e) => {
         const value = key === 'phone' ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value;

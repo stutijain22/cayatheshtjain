@@ -15,7 +15,7 @@ const SITE_URL = 'https://cayatheshtjain.com';        // your live website addre
 // ------------------------------------------------------------------------------------------------
 
 // SEBI registration number: keep in step with src/data/registration.js on the website
-const SEBI_REG_NO = 'INH000022844';
+const SEBI_REG_NO = 'INH000033451';
 const REPLY_TO = 'cayathesht@gmail.com';
 const FROM_NAME = 'CA Yathesht Jain';
 const DAILY_LIMIT = 90;

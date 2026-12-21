@@ -5,6 +5,7 @@ import { functions } from '../firebase';
 import { useToast } from '../components/ToastContext';
 import { useAuth } from '../components/AuthContext';
 import Button from '../components/Button';
+import { formatINR, getPlan, loadCheckout, saveCheckout } from '../data/plans';
 import './Project.css';
 
 const verifyPanCallable = httpsCallable(functions, 'verifyPan');
@@ -53,7 +54,8 @@ const PANVerificationForm = ({ initial }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { showToast } = useToast();
-    const plan = location.state?.plan || null;
+    // The pricing cards send { planId }; it is also kept in sessionStorage so it survives login/refresh.
+    const plan = getPlan(location.state?.planId || loadCheckout().planId);
 
     const [form, setForm] = useState({ ...EMPTY_FORM, ...initial });
     const [errors, setErrors] = useState({});
@@ -64,7 +66,7 @@ const PANVerificationForm = ({ initial }) => {
 
     const verified = result?.status === 'VERIFIED';
     const allConsented = CONSENTS.every((c) => consents[c.id]);
-    const canProceed = verified && allConsented;
+    const canProceed = verified && allConsented && !!plan;
 
     const setField = (name) => (e) => {
         let value = e.target.value;
@@ -137,9 +139,11 @@ const PANVerificationForm = ({ initial }) => {
 
     const handleContinue = () => {
         if (!canProceed) return;
-        // Your Razorpay/Cashfree payment function
-        // loadRazorpayAndPay();
-        window.location.href = `/payment?kyc=${encodeURIComponent(result.kycId)}`;
+        const { firstName, lastName, email, phone, address, town, postcode, state, pan } = form;
+        const billing = { firstName, lastName, email, phone, address, town, postcode, state, pan };
+        const kyc = { id: result.kycId, panMasked: result.panMasked };
+        saveCheckout({ planId: plan?.id, billing, kyc });
+        navigate('/checkout', { state: { planId: plan?.id, billing, kyc } });
     };
 
     const locked = loading || verified;
@@ -160,9 +164,6 @@ const PANVerificationForm = ({ initial }) => {
             {errors[name] && <span className="kyc-field-error">{errors[name]}</span>}
         </div>
     );
-
-    const panValid = PAN_REGEX.test(form.pan);
-    const step = verified ? 2 : 1;
 
     return (
         <div className="kyc-page">
@@ -271,7 +272,7 @@ const PANVerificationForm = ({ initial }) => {
                                             <strong>{plan.name} Plan</strong>
                                             <span>{plan.duration}</span>
                                         </div>
-                                        <strong>{plan.price}</strong>
+                                        <strong>{formatINR(plan.price)}</strong>
                                     </div>
                                     {plan.features?.length > 0 && (
                                         <ul className="kyc-summary-features">
@@ -279,8 +280,8 @@ const PANVerificationForm = ({ initial }) => {
                                         </ul>
                                     )}
                                     <div className="kyc-summary-row kyc-summary-total">
-                                        <span>Total</span>
-                                        <strong>{plan.price}</strong>
+                                        <span>Plan price</span>
+                                        <strong>{formatINR(plan.price)}</strong>
                                     </div>
                                 </>
                             ) : (
@@ -308,7 +309,8 @@ const PANVerificationForm = ({ initial }) => {
                             <Button variant="primary" className="kyc-proceed-btn" onClick={handleContinue} disabled={!canProceed}>
                                 Proceed to Payment →
                             </Button>
-                            {!verified && <p className="kyc-hint">Verify your PAN to continue.</p>}
+                            {!plan && <p className="kyc-hint">Choose a plan to continue.</p>}
+                            {plan && !verified && <p className="kyc-hint">Verify your PAN to continue.</p>}
                             {verified && !allConsented && <p className="kyc-hint">Please accept all declarations to continue.</p>}
                         </div>
                     </aside>
@@ -327,7 +329,7 @@ const PANVerification = () => {
         return <div className="kyc-page"><div className="container"><p className="kyc-hint">Loading…</p></div></div>;
     }
     if (!user) {
-        return <Navigate to="/auth" replace state={{ from: '/pan-verification', plan: location.state?.plan }} />;
+        return <Navigate to="/auth" replace state={{ from: '/pan-verification', planId: location.state?.planId }} />;
     }
 
     // Pre-fill from the account (user can still edit to match the PAN card exactly)

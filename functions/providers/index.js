@@ -16,9 +16,11 @@
  *      `firebase functions:secrets:set KYC_API_KEY` (see index.js).
  */
 const mock = require('./mock');
+const cashfree = require('./cashfree');
 
 const PROVIDERS = {
     mock,
+    cashfree,
     // digio: require('./digio'),
     // surepass: require('./surepass'),
 };

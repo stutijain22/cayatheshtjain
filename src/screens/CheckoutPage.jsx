@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { GST, INDIAN_STATES, calcTotals, formatINR, getPlan, loadCheckout, saveCheckout } from '../data/plans';
 import './Checkout.css';
@@ -29,6 +29,8 @@ const CheckoutPage = () => {
     const saved = loadCheckout();
     const plan = getPlan(location.state?.planId || saved.planId);
     const initial = location.state?.billing || saved.billing || {};
+    // Set by the PAN verification step; checkout is only open to verified buyers.
+    const kyc = location.state?.kyc || saved.kyc || null;
 
     const [b, setB] = useState({
         firstName: initial.firstName || '',
@@ -51,6 +53,10 @@ const CheckoutPage = () => {
 
     const set = (k) => (e) => setB((prev) => ({ ...prev, [k]: e.target.value }));
     const totals = useMemo(() => (plan ? calcTotals(plan.price, b.state) : null), [plan, b.state]);
+
+    if (plan && !kyc) {
+        return <Navigate to="/pan-verification" replace state={{ planId: plan.id }} />;
+    }
 
     if (!plan) {
         return (
@@ -99,7 +105,8 @@ const CheckoutPage = () => {
             'Name': `${b.firstName} ${b.lastName}`,
             email: b.email,
             'Phone': b.phone,
-            'PAN': b.pan || '—',
+            'PAN (verified)': kyc.panMasked,
+            'KYC ID': kyc.id,
             'Company': b.company || '—',
             'GST Number': b.gstin || '—',
             'Address': [b.address, b.address2].filter(Boolean).join(', '),
@@ -146,6 +153,11 @@ const CheckoutPage = () => {
                 <div className="co-col">
                     <div className="co-card co-returning">
                         Returning customer? <Link to="/auth">Click here to login</Link>
+                    </div>
+
+                    <div className="co-card co-returning">
+                        ✓ PAN verified: <strong>{kyc.panMasked}</strong>{' '}
+                        <Link to="/pan-verification" state={{ planId: plan.id }}>Change</Link>
                     </div>
 
                     <form className="co-card" onSubmit={submitPayment} id="checkout-form" noValidate>
