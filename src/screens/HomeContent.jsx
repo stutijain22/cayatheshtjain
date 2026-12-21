@@ -1,7 +1,6 @@
 import React from 'react'
 import Home from './Home'
 import KnowYourRA from './KnowYourRA'
-import TestimonialsPage from './TestimonialsPage'
 import FAQSection from './FAQSection'
 import PricingSection from './PricingSection'
 import ContactSection from './ContactSection'
@@ -20,7 +19,6 @@ export default function HomeContent() {
       <WhyUs />
       <PricingSection />
       <FAQSection />
-      <TestimonialsPage />
       <EcosystemSection />
       <ContactSection />
     </>

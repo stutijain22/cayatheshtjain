@@ -4,51 +4,23 @@ import FAQItem from '../components/FAQItem';
 import Reveal from '../components/Reveal';
 import './Project.css';
 import LazyVideo from '../components/LazyVideo';
+import { FAQS } from '../data/faqs';
+
+// How many questions show before "Show all".
+const VISIBLE_FAQS = 6;
 
 const FAQSection = () => {
     const [openIndex, setOpenIndex] = useState(null);
+    const [showAll, setShowAll] = useState(false);
 
-    const faqs = [
-        {
-            question: "How do you provide investment and trading tips?",
-            answer: "We deliver tips through our subscription-based platform, focusing on high-conviction equity and swing trading opportunities. Each tip includes detailed analysis, entry/exit levels, stop-loss, and rationale based on technical and fundamental insights. ✅ Tips are shared via email, app notifications, or our members' portal—only when clear setups emerge, prioritizing quality over frequency."
-        },
-        {
-            question: "Is there any guaranteed return on your tips?",
-            answer: "❌ No guarantees whatsoever. As a SEBI-registered Research Analyst, we adhere to regulations: All investments involve market risks, and past performance doesn't assure future results. Our tips are for educational purposes to help you make informed decisions—always read disclaimers and consult your financial advisor."
-        },
-        {
-            question: "What makes your tips different from others?",
-            answer: 'Backed by my Chartered Accountant expertise and years of market experience, our tips blend forensic fundamental analysis with momentum-based technicals. We avoid hype, penny stocks, or speculative calls, focusing on sustainable growth opportunities in equities and indices. 👉 This "Double Engine" approach aims for compounding wealth with discipline.'
-        },
-        {
-            question: "How often do you send out tips or updates?",
-            answer: "We emphasize quality: Tips are issued only during high-probability setups, which could be 2-5 times a month. In between, subscribers get market insights, portfolio reviews, and educational content to stay informed without overtrading."
-        },
-        {
-            question: "Do you offer intraday, F&O, or options trading tips?",
-            answer: "❌ No. Our focus is on equity investments and swing trades for medium-term gains. We steer clear of high-risk intraday or derivatives calls to promote responsible trading aligned with long-term wealth building."
-        },
-        {
-            question: "Who is your service best suited for?",
-            answer: "Ideal for serious retail investors, active traders seeking structured guidance, and beginners eager to learn while investing. ✅ If you're committed to discipline, education, and long-term growth (not quick riches), our content empowers you to trade independently."
-        },
-        {
-            question: "What support do subscribers get beyond tips?",
-            answer: `In-depth educational resources on trading psychology, fundamental analysis, and market trends.
-                    Regular Q&A sessions or community forums for doubts.
-                    Portfolio tracking tools and performance reviews.
-                    Compliance-focused updates to help you navigate regulations confidently.`
-        },
-        {
-            question: "How can I subscribe or get started?",
-            answer: `Go to the Plans section and choose Core, Pro or Elite. All three are billed yearly, and each one builds on the one before.`
-        },
-        {
-            question: "Do you provide personalized advice or portfolio management?",
-            answer: `❌ As a Research Analyst, we offer general research and model portfolios, not individualized advisory. For personalized needs, we recommend consulting a registered Investment Adviser. Our goal: Educate you to manage your own investments effectively.`
-        },
-    ];
+    // Smooth-scroll up to the Plans section (the link still works without JS).
+    const goToPlans = (e) => {
+        const el = document.getElementById('pricing');
+        if (!el) return;
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
 
     const handleToggle = (index) => {
         setOpenIndex(openIndex === index ? null : index);
@@ -66,18 +38,48 @@ const FAQSection = () => {
                             <p className="section-subtitle" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>Find answers to common questions about our services</p>
                         </div>
                     </Reveal>
-                    <div className="faq-list">
-                        {faqs.map((faq, index) => (
-                            <Reveal key={index} direction="up" delay={(index % 4) + 1}>
+                    <div className="faq-list" id="faq-list">
+                        {/* All answers stay in the page (for Google and AI search); extras are just hidden until "Show all". */}
+                        {FAQS.map((faq, index) => (
+                            <Reveal
+                                key={index}
+                                direction="up"
+                                delay={(index % 4) + 1}
+                                className={!showAll && index >= VISIBLE_FAQS ? 'faq-extra-hidden' : ''}
+                            >
                                 <FAQItem
                                     question={faq.question}
-                                    answer={faq.answer}
+                                    answer={faq.cta === 'plans' ? (
+                                        <>
+                                            <p>{faq.answer}</p>
+                                            <a href="#pricing" className="faq-cta" onClick={goToPlans}>
+                                                Compare the plans <span aria-hidden="true">→</span>
+                                            </a>
+                                        </>
+                                    ) : faq.answer}
                                     isOpen={openIndex === index}
                                     onToggle={() => handleToggle(index)}
                                 />
                             </Reveal>
                         ))}
                     </div>
+                    {FAQS.length > VISIBLE_FAQS && (
+                        <div className="faq-more">
+                            <button
+                                type="button"
+                                className="faq-more-btn"
+                                aria-expanded={showAll}
+                                aria-controls="faq-list"
+                                onClick={() => {
+                                    if (showAll && openIndex >= VISIBLE_FAQS) setOpenIndex(null);
+                                    setShowAll(!showAll);
+                                }}
+                            >
+                                {showAll ? 'Show fewer questions' : `Show all ${FAQS.length} questions`}
+                                <svg viewBox="0 0 20 20" aria-hidden="true" className={showAll ? 'up' : ''}><path d="M5 7.5l5 5 5-5" /></svg>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
