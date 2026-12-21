@@ -16,13 +16,54 @@ const QUIZZES = [
     { path: '/quiz/chart-challenge', name: 'Chart Challenge', short: 'Chart', blurb: 'Read prices, tap candles and spot the lines on real-looking charts.' },
 ];
 
-const Card = ({ t, cta }) => (
-    <Link to={t.path} className="course-card tl-hub-card">
-        <div className="course-icon">{ICONS[t.short]}</div>
-        <h3 className="course-title">{t.name}</h3>
-        <p className="course-text">{t.blurb}</p>
-        <span className="tl-hub-go">{cta} →</span>
+// A worked example for each tile (all checked against the calculators).
+const EXAMPLES = {
+    '/tools/sip-calculator': ['₹10,000/month × 20 yrs at 12%', '₹99.91 L'],
+    '/tools/position-size-calculator': ['Risk ₹2,000 · Entry ₹500 · Stop ₹490', '200 shares'],
+    '/tools/cagr-calculator': ['₹1 L → ₹2 L in 5 years', '14.87% a year'],
+};
+const QUIZ_META = {
+    '/quiz/market-iq': ['3 levels', 'Every answer explained'],
+    '/quiz/chart-challenge': ['Interactive charts', 'Tap & spot'],
+};
+
+const ToolTile = ({ t, n }) => {
+    const [ex, res] = EXAMPLES[t.path] || [];
+    return (
+        <Link to={t.path} className="ftk-tile">
+            <span className="ftk-tile-num" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+            <span className="ftk-tile-ico">{ICONS[t.short]}</span>
+            <h3>{t.name}</h3>
+            <p>{t.blurb}</p>
+            {ex && (
+                <span className="ftk-tile-ex">
+                    <span>{ex}</span>
+                    <b>= {res}</b>
+                </span>
+            )}
+            <span className="ftk-tile-cta">Open calculator <span aria-hidden="true">→</span></span>
+        </Link>
+    );
+};
+
+const QuizCard = ({ t }) => (
+    <Link to={t.path} className="ftk-quiz">
+        <span className="ftk-quiz-ico">{ICONS[t.short]}</span>
+        <span className="ftk-quiz-text">
+            <h3>{t.name}</h3>
+            <p>{t.blurb}</p>
+            <span className="ftk-quiz-meta">{(QUIZ_META[t.path] || []).map((m) => <em key={m}>{m}</em>)}</span>
+        </span>
+        <span className="ftk-quiz-cta">Take the quiz <span aria-hidden="true">→</span></span>
     </Link>
+);
+
+const Head = ({ kicker, title, sub }) => (
+    <header className="ftk-head">
+        <span>{kicker}</span>
+        <h2>{title}</h2>
+        <p>{sub}</p>
+    </header>
 );
 
 const ToolsHub = () => (
@@ -30,18 +71,19 @@ const ToolsHub = () => (
         eyebrow="Free tools"
         title="Free investing"
         accent="tools"
-        sub="Simple, honest calculators and quizzes for Indian investors and traders. No sign-up, no ads, and every formula explained."
+        sub="Simple, honest calculators and quizzes for Indian investors and traders. Plan a SIP, size a trade or check your real returns in seconds."
+        plain
         calculator={
-            <>
-                <h2 className="tl-hub-h">Calculators</h2>
-                <div className="tl-hub">
-                    {TOOLS.map((t) => <Card key={t.path} t={t} cta="Open calculator" />)}
+            <div className="ftk-hub">
+                <Head kicker="Calculators" title="Run the numbers" sub="Three quick calculators for the questions every investor asks." />
+                <div className="ftk-tiles">
+                    {TOOLS.map((t, i) => <ToolTile key={t.path} t={t} n={i + 1} />)}
                 </div>
-                <h2 className="tl-hub-h">Quizzes</h2>
-                <div className="tl-hub tl-hub-2">
-                    {QUIZZES.map((t) => <Card key={t.path} t={t} cta="Take the quiz" />)}
+                <Head kicker="Quizzes" title="Test what you know" sub="Free, a few minutes each, and every answer explained." />
+                <div className="ftk-quizzes">
+                    {QUIZZES.map((t) => <QuizCard key={t.path} t={t} />)}
                 </div>
-            </>
+            </div>
         }
     >
         <h2>Why these tools</h2>

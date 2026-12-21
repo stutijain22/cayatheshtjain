@@ -4,10 +4,10 @@
 // One copy lives outside the website and must be changed by hand too:
 //   tools/quiz-mailer/Code.gs (SEBI_REG_NO at the top), then redeploy it in Apps Script.
 
-// PLACEHOLDERS: the registration has not been granted yet (Dec 2026). Replace both values with the real
-// number and date from SEBI's certificate BEFORE the site goes live. The build prints a reminder until then.
-export const SEBI_REG_NO = 'INH000022844';
-export const SEBI_REG_DATE = 'August 21, 2025';
+// Real values from SEBI's registration certificate (granted December 18, 2026; validity perpetual).
+export const SEBI_REG_NO = 'INH000033451';
+export const SEBI_REG_DATE = 'December 18, 2026';
+export const SEBI_REG_VALIDITY = 'Perpetual';
 
 // Set to true once the two values above are the real ones (stops the build reminder).
-export const SEBI_REG_CONFIRMED = false;
+export const SEBI_REG_CONFIRMED = true;

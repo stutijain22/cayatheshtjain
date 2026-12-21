@@ -83,7 +83,7 @@ const SipCalculator = () => {
             eyebrow="Free calculator"
             title="SIP"
             accent="Calculator"
-            sub="See what a monthly SIP in a mutual fund could grow into, with an optional yearly step-up. Free, instant, and nothing to sign up for."
+            sub="See what a monthly SIP in a mutual fund could grow into, with an optional yearly step-up."
             calculator={calculator}
             articles={['mutual-funds-101', 'where-should-your-money-live']}
         >

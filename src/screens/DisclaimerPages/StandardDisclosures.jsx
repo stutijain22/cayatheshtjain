@@ -1,7 +1,7 @@
 import React from 'react';
 import Reveal from '../../components/Reveal';
 import '../Project.css';
-import { SEBI_REG_NO, SEBI_REG_DATE } from '../../data/registration';
+import { SEBI_REG_NO, SEBI_REG_DATE, SEBI_REG_VALIDITY } from '../../data/registration';
 
 const RA_NAME = 'Yathesht Jain';
 const REG_NO = SEBI_REG_NO;
@@ -55,8 +55,8 @@ const StandardDisclosures = () => {
                             </p>
                             <p>
                                 {name} is registered with the Securities and Exchange Board of India (SEBI) as an
-                                Individual Research Analyst under Registration Number <strong>{REG_NO}</strong> on {REG_DATE},
-                                and provides Research Analyst services to clients.
+                                Individual Research Analyst under Registration Number <strong>{REG_NO}</strong> on {REG_DATE}{' '}
+                                (validity: {SEBI_REG_VALIDITY.toLowerCase()}), and provides Research Analyst services to clients.
                             </p>
                         </Section>
 
