@@ -10,7 +10,7 @@ const LoginPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { showToast } = useToast();
-    const [email, setEmail] = useState('');
+    const [email, setEmail] = useState(location.state?.email || ''); // pre-filled after a password reset
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');

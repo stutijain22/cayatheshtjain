@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Reveal from '../components/Reveal';
 import { SEBI_REG_NO } from '../data/registration';
+import Reveal from '../components/Reveal';
 import { SOCIAL_PROFILES } from '../data/social';
 import { LEDGER } from '../data/knowYourRA';
 import './KnowYourRAPage.css';
@@ -30,7 +30,6 @@ const Ledger = () => {
 
     return (
         <div className={`kp-ledger ${done ? 'is-tallied' : ''}`}>
-            <p className="kp-label">02 · Pick your side</p>
             <h2 className="kp-h2">So, which side do you want to be on?</h2>
             <p className="kp-ledger-hint">Tap each entry on the left to see what the prepared side does instead.</p>
 
@@ -105,11 +104,6 @@ const KnowYourRAPage = () => {
                     <figure className="kp-hero-photo">
                         <img src="/blog/yathesht-desk-cutout.webp" alt="CA Yathesht Jain" width="729" height="760" fetchpriority="high" />
                     </figure>
-                    <ul className="kp-hero-tab" aria-label="Credentials">
-                        <li>CA</li>
-                        <li>SEBI RA</li>
-                        <li>Investor</li>
-                    </ul>
                 </div>
             </section>
 
@@ -124,9 +118,8 @@ const KnowYourRAPage = () => {
 
             <div className="kp-body">
                 {/* ---------- Story ---------- */}
-                <section className="container kp-narrow">
+                <section className="container kp-wide">
                     <Reveal direction="up" once>
-                        <p className="kp-label">01 · The story</p>
                         <div className="kp-story kp-dropcap">
                             <p>
                                 Be honest. Almost all of us have done it: a WhatsApp forward, a friend's "pakka tip", a
@@ -160,30 +153,33 @@ const KnowYourRAPage = () => {
                 </section>
 
                 {/* ---------- What I trade, and how ---------- */}
-                <section className="container kp-wide">
-                    <Reveal direction="up" once>
-                        <p className="kp-label">03 · The process</p>
-                        <h2 className="kp-h2">What I trade, and how</h2>
-                        <p className="kp-lead">For over 7 years, I've traded across these markets. Every lesson went into one simple process.</p>
-                        <div className="kp-tags">
-                            {MARKETS.map((m) => <span key={m}>{m}</span>)}
-                        </div>
-                        <ol className="kp-timeline">
-                            {STEPS.map(([title, text], i) => (
-                                <li key={title} style={{ '--i': i }}>
-                                    <span className="kp-tl-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                                    <h3>{title}</h3>
-                                    <p>{text}</p>
-                                </li>
-                            ))}
-                        </ol>
-                    </Reveal>
+                <section className="kp-soft">
+                    <div className="container kp-wide">
+                        <Reveal direction="up" once className="kp-process">
+                            <div className="kp-process-intro">
+                                <h2 className="kp-h2">What I trade, and how</h2>
+                                <p className="kp-lead">For over 7 years, I've traded across these markets. Every lesson went into one simple process.</p>
+                                <p className="kp-tags-title">Markets I trade</p>
+                                <ul className="kp-tags">
+                                    {MARKETS.map((m) => <li key={m}>{m}</li>)}
+                                </ul>
+                            </div>
+                            <ol className="kp-timeline">
+                                {STEPS.map(([title, text], i) => (
+                                    <li key={title} style={{ '--i': i }}>
+                                        <span className="kp-tl-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                                        <h3>{title}</h3>
+                                        <p>{text}</p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </Reveal>
+                    </div>
                 </section>
 
                 {/* ---------- Promise ---------- */}
-                <section className="container kp-narrow">
+                <section className="container kp-wide">
                     <Reveal direction="up" once>
-                        <p className="kp-label">04 · My promise</p>
                         <h2 className="kp-h2">My promise to you</h2>
                         <ul className="kp-promise">
                             {PROMISES.map(([title, text]) => (

@@ -9,7 +9,9 @@ import './Project.css';
 import './Pricing.css';
 
 const MONTHS = { 'Yearly': 12, '6 Months': 6, '3 Months': 3 };
-const perMonth = (pl) => pl.price / (MONTHS[pl.duration] || parseInt(pl.duration, 10) || 12);
+const perMonthCount = (pl) => MONTHS[pl.duration] || parseInt(pl.duration, 10) || 12;
+// Price per day of the billing period (12 months = 365 days): the headline number on each card.
+const perDay = (pl) => pl.price / Math.round((perMonthCount(pl) / 12) * 365);
 
 const PricingSection = () => {
     const navigate = useNavigate();
@@ -39,10 +41,12 @@ const PricingSection = () => {
                             {plan.tagline && <p className="plx-tagline">{plan.tagline}</p>}
 
                             <div className="plx-price">
-                                <span className="plx-amount"><small>₹</small>{plan.price.toLocaleString('en-IN')}</span>
-                                <span className="plx-per">per {plan.duration === 'Yearly' ? 'year' : plan.duration.toLowerCase()}</span>
+                                <span className="plx-amount"><small>₹</small>{Math.round(perDay(plan)).toLocaleString('en-IN')}</span>
+                                <span className="plx-per">/day</span>
                             </div>
-                            <p className="plx-month">≈ {formatINRShort(Math.round(perMonth(plan)))} a month</p>
+                            <p className="plx-month">
+                                {formatINRShort(plan.price)} for {perMonthCount(plan)} months
+                            </p>
 
                             <button type="button" className="plx-cta" onClick={() => choosePlan(plan)}>
                                 Choose {plan.name} <span aria-hidden="true">→</span>

@@ -118,6 +118,8 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
     color: var(--dark-bg);
 }
 
@@ -129,16 +131,15 @@
 
 .plx-per {
     color: #6b8590;
-    font-size: 0.95rem;
+    font-size: 1.15rem;
+    font-weight: 600;
 }
 
 .plx-month {
-    margin: 0.55rem 0 1.6rem;
-    color: var(--secondary);
-    font-size: 0.78rem;
+    margin: 0.6rem 0 1.6rem;
+    color: #1f4f5c;
+    font-size: 0.98rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 
 .plx-cta {
@@ -237,16 +238,19 @@
 }
 
 .is-featured .plx-name,
-.is-featured .plx-amount {
-    color: #ffffff;
-}
-
 .is-featured .plx-tagline,
 .is-featured .plx-per {
     color: var(--dark-muted);
 }
 
-.is-featured .plx-month,
+.is-featured .plx-amount {
+    color: #f6d58e;
+}
+
+.is-featured .plx-month {
+    color: #ffffff;
+}
+
 .is-featured .plx-includes {
     color: var(--dark-accent);
 }
@@ -417,12 +421,12 @@
 }
 
 .plx-amount {
-    font-size: 2.5rem;
+    font-size: 3.2rem;
 }
 
 .plx-month {
-    margin: 0.4rem 0 1.15rem;
-    font-size: 0.72rem;
+    margin: 0.45rem 0 1.15rem;
+    font-size: 0.92rem;
 }
 
 .plx-cta {

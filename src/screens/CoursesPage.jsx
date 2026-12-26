@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import Reveal from '../components/Reveal';
+import { subscribeEmail } from '../subscribe';
 import './Courses.css';
-
-// Launch-notification sign-ups go to this inbox (same FormSubmit setup as the contact form)
-const NOTIFY_TO_EMAIL = 'tradewithyathesht@gmail.com';
-const NOTIFY_ENDPOINT = `https://formsubmit.co/ajax/${NOTIFY_TO_EMAIL}`;
 
 // Topics being prepared — shown as locked previews, not as courses on sale
 const UPCOMING = [
@@ -49,7 +46,7 @@ const CANDLES = [
 
 const CoursesPage = () => {
     const [email, setEmail] = useState('');
-    const [status, setStatus] = useState(''); // '', 'sending', 'done', 'error'
+    const [status, setStatus] = useState(''); // '', 'sending', 'active', 'already', 'error'
     const [error, setError] = useState('');
 
     const notify = (e) => {
@@ -60,19 +57,8 @@ const CoursesPage = () => {
         }
         setError('');
         setStatus('sending');
-        fetch(NOTIFY_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-                email,
-                'Request': 'Notify me when courses launch',
-                _subject: 'New course waitlist sign-up',
-                _template: 'table',
-                _captcha: 'false',
-            }),
-        })
-            .then((res) => res.json().catch(() => ({})).then((d) => ({ ok: res.ok, d })))
-            .then(({ ok, d }) => setStatus(ok && String(d.success) === 'true' ? 'done' : 'error'))
+        subscribeEmail(email, 'courses')
+            .then((d) => setStatus(d.status === 'already' ? 'already' : 'active'))
             .catch(() => setStatus('error'));
     };
 
@@ -109,10 +95,6 @@ const CoursesPage = () => {
                             years of real market experience. We're putting the finishing touches on them.
                         </p>
 
-                        <div className="courses-progress" role="img" aria-label="Courses in the making">
-                            <div className="courses-progress-bar"><span /></div>
-                            <span className="courses-progress-label">In the making</span>
-                        </div>
                     </Reveal>
                 </div>
             </section>
@@ -155,7 +137,9 @@ const CoursesPage = () => {
                                 <p>Leave your email and we'll let you know the moment the courses go live.</p>
                             </div>
 
-                            {status === 'done' ? (
+                            {status === 'already' ? (
+                                <p className="courses-notify-done">✓ This email is already on the list. We'll email you at launch.</p>
+                            ) : status === 'active' ? (
                                 <p className="courses-notify-done">✓ You're on the list! We'll email you at launch.</p>
                             ) : (
                                 <form className="courses-notify-form" onSubmit={notify} noValidate>

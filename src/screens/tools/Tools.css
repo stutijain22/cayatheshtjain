@@ -360,7 +360,7 @@
 
 /* explainer */
 .tl-explain {
-    max-width: 820px;
+    max-width: 1100px;
     margin: 3.5rem auto 0;
     color: #334155;
     font-size: 1.04rem;
@@ -384,7 +384,7 @@
 }
 
 /* related links */
-.tl-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; max-width: 820px; margin: 3rem auto 0; }
+.tl-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 3rem auto 0; }
 .tl-more-col { padding: 1.4rem 1.6rem; border-radius: 20px; background: #ffffff; border: 1px solid rgba(201, 162, 77, 0.35); }
 .tl-more-col h2 { margin: 0 0 0.6rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #b08a3a; }
 .tl-more-col ul { list-style: none; padding: 0; margin: 0; }
@@ -392,7 +392,7 @@
 .tl-more-col li:last-child { border-bottom: none; }
 .tl-more-col a { color: #1f4f5c; font-weight: 600; text-decoration: none; }
 .tl-more-col a:hover { color: var(--secondary); }
-.tl-disclaimer { max-width: 820px; margin: 2rem auto 0; font-size: 0.78rem; line-height: 1.6; color: #64748b; text-align: center; }
+.tl-disclaimer { max-width: 1100px; margin: 2rem auto 0; font-size: 0.78rem; line-height: 1.6; color: #64748b; text-align: center; }
 
 @media (max-width: 900px) {
     .tl-grid { grid-template-columns: 1fr; }

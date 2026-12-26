@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --open",
     "build": "vite build && node scripts/prerender.mjs",
+    "deploy:netlify": "npm run build && cd kyc-api && npx -y netlify-cli deploy --prod --no-build --dir ../dist --functions netlify/functions",
     "lint": "eslint .",
     "preview": "vite preview",
     "dev:kyc": "VITE_USE_FIREBASE_EMULATOR=true vite --open /pan-verification",

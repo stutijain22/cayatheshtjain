@@ -1,0 +1,14 @@
+# Netlify project "cayatheshtjain": serves the website (built into ../dist) plus the API functions below.
+# Deploy from this folder:  npx netlify-cli deploy --prod --no-build --dir ../dist --functions netlify/functions
+[build]
+  publish = "public"
+  command = ""
+
+[functions]
+  node_bundler = "esbuild"
+
+# Single-page app: any path without a prerendered file falls back to the app shell (static files still win).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

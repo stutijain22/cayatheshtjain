@@ -1,5 +1,5 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
-const { defineString, defineSecret } = require('firebase-functions/params');
+const { defineString } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
@@ -12,15 +12,8 @@ const db = getFirestore();
 // Set in functions/.env  ->  KYC_PROVIDER=mock
 const KYC_PROVIDER = defineString('KYC_PROVIDER', { default: 'mock' });
 
-// Cashfree Secure ID (KYC_PROVIDER=cashfree). CASHFREE_ENV is "sandbox" or "production" (functions/.env).
-// Keys are secrets, set once with:
-//   firebase functions:secrets:set CASHFREE_CLIENT_ID
-//   firebase functions:secrets:set CASHFREE_CLIENT_SECRET
-//   firebase functions:secrets:set CASHFREE_PUBLIC_KEY --data-file path/to/public_key.pem
-const CASHFREE_ENV = defineString('CASHFREE_ENV', { default: 'sandbox' });
-const CASHFREE_CLIENT_ID = defineSecret('CASHFREE_CLIENT_ID');
-const CASHFREE_CLIENT_SECRET = defineSecret('CASHFREE_CLIENT_SECRET');
-const CASHFREE_PUBLIC_KEY = defineSecret('CASHFREE_PUBLIC_KEY');
+// Live PAN checks run on Netlify (kyc-api/netlify/functions/verify-pan.mjs, Surepass); this Cloud Function is only
+// used with the Firebase emulator (`npm run dev:kyc`) and the mock provider.
 
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,7 +43,6 @@ const maskPan = (pan) => pan.slice(0, 5) + '****' + pan.slice(9);
 exports.verifyPan = onCall({
     region: 'asia-south1',
     maxInstances: 10,
-    secrets: [CASHFREE_CLIENT_ID, CASHFREE_CLIENT_SECRET, CASHFREE_PUBLIC_KEY],
 }, async (request) => {
     const d = request.data || {};
     const input = {
@@ -85,13 +77,7 @@ exports.verifyPan = onCall({
     let result;
     try {
         const provider = getProvider(KYC_PROVIDER.value());
-        const config = KYC_PROVIDER.value() === 'cashfree' ? {
-            env: CASHFREE_ENV.value(),
-            clientId: CASHFREE_CLIENT_ID.value(),
-            clientSecret: CASHFREE_CLIENT_SECRET.value(),
-            publicKey: CASHFREE_PUBLIC_KEY.value(),
-        } : undefined;
-        result = await provider.verifyPan({ pan: input.pan, fullName, dob: input.dob, config });
+        result = await provider.verifyPan({ pan: input.pan, fullName, dob: input.dob });
     } catch (err) {
         logger.error('PAN provider error', { message: err.message });
         throw new HttpsError('unavailable', 'PAN verification service is unavailable. Please try again later.');
@@ -101,7 +87,7 @@ exports.verifyPan = onCall({
     if (!result || !result.valid) {
         status = 'INVALID_PAN';
     } else if (typeof result.nameMatch === 'boolean' ? !result.nameMatch : !namesMatch(fullName, result.nameOnPan || '')) {
-        // Providers that return the match themselves (Cashfree PAN Lite) set nameMatch / dobMatch.
+        // Providers that return the match themselves set nameMatch / dobMatch.
         status = 'NAME_MISMATCH';
     } else if (typeof result.dobMatch === 'boolean' ? !result.dobMatch : (result.dob && result.dob !== input.dob)) {
         status = 'DOB_MISMATCH';

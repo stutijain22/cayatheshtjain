@@ -102,6 +102,8 @@ const PAGES = [
     ['/auth', 'Log in', 'Log in to your account.', false],
     ['/signup', 'Sign up', 'Create an account.', false],
     ['/forgot-password', 'Reset password', 'Reset your password.', false],
+    ['/reset-password', 'Set a new password', 'Set a new password.', false],
+    ['/subscription', 'Email updates', 'Confirm or cancel your email updates.', false],
     ['/checkout', 'Checkout', 'Checkout.', false],
     ['/pan-verification', 'KYC verification', 'KYC verification.', false],
 ];

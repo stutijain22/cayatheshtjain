@@ -30,7 +30,7 @@ try {
 
     // Public pages (in the sitemap) plus private ones (written with "noindex" so a stray link never ranks them)
     const routes = seoRoutes();
-    const privatePaths = ['/auth', '/signup', '/forgot-password', '/checkout', '/pan-verification'];
+    const privatePaths = ['/auth', '/signup', '/forgot-password', '/reset-password', '/subscription', '/checkout', '/pan-verification'];
     const all = [...routes.map((r) => r.path), ...privatePaths];
 
     let failed = 0;
@@ -78,6 +78,17 @@ try {
 
     // llms.txt: a plain-text guide to the site for AI assistants (proposed standard, see llmstxt.org)
     const posts = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date));
+
+    // blog-feed.json: the post list the Netlify notify-worker checks every hour to email subscribers about new articles.
+    fs.writeFileSync(path.join(dist, 'blog-feed.json'), JSON.stringify({
+        posts: posts.map((p) => ({
+            id: p.id,
+            title: p.title,
+            excerpt: p.excerpt || '',
+            date: p.date,
+            url: p.url || `${SITE_URL}/blog/${p.id}`,
+        })),
+    }, null, 1));
     fs.writeFileSync(path.join(dist, 'llms.txt'), [
         '# CA Yathesht Jain',
         '',
@@ -117,7 +128,7 @@ try {
             + '\n     Put the real number and date in src/data/registration.js and set SEBI_REG_CONFIRMED = true.'
             + '\n     Also update SEBI_REG_NO in tools/quiz-mailer/Code.gs and redeploy it.\n');
     }
-    console.log(`Pre-rendered ${all.length - failed}/${all.length} pages; wrote sitemap.xml (${routes.length} URLs), robots.txt and llms.txt.`);
+    console.log(`Pre-rendered ${all.length - failed}/${all.length} pages; wrote sitemap.xml (${routes.length} URLs), robots.txt, llms.txt and blog-feed.json.`);
 } finally {
     await vite.close();
 }

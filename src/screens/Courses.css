@@ -133,52 +133,6 @@
     margin-bottom: 1.75rem;
 }
 
-.courses-progress {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    max-width: 420px;
-}
-
-.courses-progress-bar {
-    position: relative;
-    flex: 1;
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-}
-
-.courses-progress-bar span {
-    position: absolute;
-    inset: 0 30% 0 0;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--secondary), var(--dark-accent));
-    overflow: hidden;
-}
-
-.courses-progress-bar span::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-    transform: translateX(-100%);
-    animation: courses-sweep 2.2s ease-in-out infinite;
-}
-
-@keyframes courses-sweep {
-    to { transform: translateX(100%); }
-}
-
-.courses-progress-label {
-    color: var(--dark-accent);
-    font-size: var(--font-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
 /* ---------- Body ---------- */
 .courses-body {
     padding: 3.5rem 0 6rem;
@@ -451,8 +405,7 @@
     .courses-orb,
     .cc,
     .courses-pulse,
-    .courses-shimmer,
-    .courses-progress-bar span::after {
+    .courses-shimmer {
         animation: none;
     }
 }

@@ -69,7 +69,7 @@ const BankAccountDetails = () => {
                             <Reveal direction="up" delay={0.7} className="disclaimer-reveal">
                                 <div className="bank-detail-item">
                                     <span className="detail-label">Account Type</span>
-                                    <span className="detail-value">CURRENT A/C</span>
+                                    <span className="detail-value">SAVINGS A/C</span>
                                 </div>
                             </Reveal>
                         </div>

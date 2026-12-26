@@ -1,14 +1,40 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { httpsCallable } from 'firebase/functions';
-import { functions } from '../firebase';
+import { auth, functions } from '../firebase';
 import { useToast } from '../components/ToastContext';
 import { useAuth } from '../components/AuthContext';
 import Button from '../components/Button';
 import { formatINR, getPlan, loadCheckout, saveCheckout } from '../data/plans';
 import './Project.css';
 
+// PAN is verified by the Netlify API in kyc-api/ (Surepass), so Firebase can stay on the free plan.
+// Set VITE_KYC_API_URL in .env, e.g. https://<your-site>.netlify.app/api/verify-pan
+// Local emulator testing (`npm run dev:kyc`) still uses the Cloud Function with the mock provider.
+const KYC_API_URL = import.meta.env.VITE_KYC_API_URL;
+const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
 const verifyPanCallable = httpsCallable(functions, 'verifyPan');
+
+async function verifyPanRequest(form) {
+    if (useEmulator || !KYC_API_URL) {
+        if (!useEmulator) throw Object.assign(new Error('KYC API URL is not set (VITE_KYC_API_URL).'), { code: 'config' });
+        const { data } = await verifyPanCallable(form);
+        return data;
+    }
+    const token = await auth.currentUser?.getIdToken();
+    const res = await fetch(KYC_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        // 400 = a field problem, 503 = PAN service down / not set up yet: both have a message meant for the user.
+        if (data.reason) console.warn('KYC API reason:', data.reason);
+        throw Object.assign(new Error(data.error || 'Request failed'), { code: res.status === 400 || res.status === 503 || res.status === 401 ? 'user-message' : `http-${res.status}` });
+    }
+    return data;
+}
 
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,15 +44,6 @@ const STATUS_MESSAGES = {
     DOB_MISMATCH: 'The date of birth you entered does not match PAN records.',
     INVALID_PAN: 'This PAN was not found or is inactive. Please check the PAN number.',
 };
-
-const INDIAN_STATES = [
-    'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
-    'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana',
-    'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep',
-    'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry',
-    'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
-    'West Bengal',
-];
 
 const CONSENTS = [
     { id: 'accurate', label: 'I confirm that the details provided above are true and the PAN belongs to me.' },
@@ -46,7 +63,6 @@ const CONSENTS = [
 
 const EMPTY_FORM = {
     firstName: '', lastName: '', email: '', phone: '',
-    address: '', town: '', state: '', postcode: '', country: 'India',
     pan: '', dob: '',
 };
 
@@ -71,7 +87,7 @@ const PANVerificationForm = ({ initial }) => {
     const setField = (name) => (e) => {
         let value = e.target.value;
         if (name === 'pan') value = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (name === 'phone' || name === 'postcode') value = value.replace(/\D/g, '');
+        if (name === 'phone') value = value.replace(/\D/g, '');
         setForm((f) => ({ ...f, [name]: value }));
         setErrors((er) => ({ ...er, [name]: undefined }));
     };
@@ -82,10 +98,6 @@ const PANVerificationForm = ({ initial }) => {
         if (!form.lastName.trim()) er.lastName = 'Required';
         if (!EMAIL_REGEX.test(form.email)) er.email = 'Enter a valid email';
         if (form.phone.length !== 10) er.phone = 'Enter a 10-digit mobile number';
-        if (!form.address.trim()) er.address = 'Required';
-        if (!form.town.trim()) er.town = 'Required';
-        if (!form.state) er.state = 'Select your state';
-        if (form.postcode.length !== 6) er.postcode = 'Enter a 6-digit PIN code';
         if (!PAN_REGEX.test(form.pan)) er.pan = 'Invalid PAN format (e.g., ABCDE1234F)';
         if (!form.dob) er.dob = 'Required';
         setErrors(er);
@@ -103,7 +115,7 @@ const PANVerificationForm = ({ initial }) => {
         setResult(null);
         setLoading(true);
         try {
-            const { data } = await verifyPanCallable(form);
+            const data = await verifyPanRequest(form);
             setResult(data);
             if (data.status === 'VERIFIED') {
                 showToast('PAN verified successfully!');
@@ -113,7 +125,7 @@ const PANVerificationForm = ({ initial }) => {
         } catch (err) {
             console.error('PAN verification error:', err);
             // HttpsError messages from the function are user-friendly; network errors are not.
-            const message = err?.code === 'functions/invalid-argument' || err?.code === 'functions/unavailable'
+            const message = ['functions/invalid-argument', 'functions/unavailable', 'user-message'].includes(err?.code)
                 ? err.message
                 : 'Could not verify PAN right now. Please try again in a moment.';
             if (import.meta.env.DEV) {
@@ -139,8 +151,8 @@ const PANVerificationForm = ({ initial }) => {
 
     const handleContinue = () => {
         if (!canProceed) return;
-        const { firstName, lastName, email, phone, address, town, postcode, state, pan } = form;
-        const billing = { firstName, lastName, email, phone, address, town, postcode, state, pan };
+        const { firstName, lastName, email, phone, pan } = form;
+        const billing = { firstName, lastName, email, phone, pan };
         const kyc = { id: result.kycId, panMasked: result.panMasked };
         saveCheckout({ planId: plan?.id, billing, kyc });
         navigate('/checkout', { state: { planId: plan?.id, billing, kyc } });
@@ -194,26 +206,6 @@ const PANVerificationForm = ({ initial }) => {
                                 {field('lastName', 'Last Name (as per PAN)', { autoComplete: 'family-name' })}
                                 {field('email', 'Email Address', { type: 'email', autoComplete: 'email' })}
                                 {field('phone', 'Mobile Number', { type: 'tel', inputMode: 'numeric', maxLength: 10, placeholder: '10-digit mobile number', autoComplete: 'tel-national' })}
-
-                                <div className={`kyc-field kyc-field-full ${errors.address ? 'has-error' : ''}`}>
-                                    <label htmlFor="kyc-address">Address (as per Aadhaar) <span className="kyc-req">*</span></label>
-                                    <textarea id="kyc-address" rows="3" value={form.address} onChange={setField('address')} placeholder="House no., street, area" autoComplete="street-address" />
-                                    {errors.address && <span className="kyc-field-error">{errors.address}</span>}
-                                </div>
-
-                                {field('town', 'Town / City', { autoComplete: 'address-level2' })}
-
-                                <div className={`kyc-field ${errors.state ? 'has-error' : ''}`}>
-                                    <label htmlFor="kyc-state">State <span className="kyc-req">*</span></label>
-                                    <select id="kyc-state" value={form.state} onChange={setField('state')}>
-                                        <option value="">Select state</option>
-                                        {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-                                    </select>
-                                    {errors.state && <span className="kyc-field-error">{errors.state}</span>}
-                                </div>
-
-                                {field('postcode', 'PIN Code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
-                                {field('country', 'Country', { readOnly: true })}
                             </fieldset>
                         </section>
 

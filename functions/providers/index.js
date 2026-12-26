@@ -8,7 +8,7 @@
  *     dob?: string | null,     // 'YYYY-MM-DD' if the vendor returns it
  *   }>
  *
- * To add a real vendor (Digio / Surepass / Leegality / Cashfree / ...):
+ * To add a real vendor (Digio / Surepass / Leegality / ...):
  *   1. Create providers/<vendor>.js implementing verifyPan with the vendor's PAN API.
  *      Map the vendor response to the shape above. Throw on network / auth errors.
  *   2. Register it in PROVIDERS below.
@@ -16,11 +16,9 @@
  *      `firebase functions:secrets:set KYC_API_KEY` (see index.js).
  */
 const mock = require('./mock');
-const cashfree = require('./cashfree');
 
 const PROVIDERS = {
     mock,
-    cashfree,
     // digio: require('./digio'),
     // surepass: require('./surepass'),
 };

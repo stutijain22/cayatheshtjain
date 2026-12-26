@@ -1,0 +1,13 @@
+{
+  "name": "cayatheshtjain-kyc-api",
+  "private": true,
+  "type": "module",
+  "description": "Netlify Functions (free plan): PAN verification (Surepass), password reset and subscription emails",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "nodemailer": "^7.0.13"
+  }
+}

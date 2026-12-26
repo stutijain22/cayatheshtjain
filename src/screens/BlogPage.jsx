@@ -4,11 +4,8 @@ import Reveal from '../components/Reveal';
 import DatePicker from '../components/DatePicker';
 import { blogPosts, BLOG_CATEGORIES } from '../data/blogPosts';
 import { ARTICLES } from './blog/articles';
+import { subscribeEmail } from '../subscribe';
 import './Blog.css';
-
-// New-article sign-ups (same FormSubmit setup as the contact form)
-const SUBSCRIBE_TO_EMAIL = 'tradewithyathesht@gmail.com';
-const SUBSCRIBE_ENDPOINT = `https://formsubmit.co/ajax/${SUBSCRIBE_TO_EMAIL}`;
 
 const formatDate = (iso) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -102,25 +99,14 @@ const BlogPage = () => {
     const [date, setDate] = useState('');
     const [category, setCategory] = useState('All');
     const [subEmail, setSubEmail] = useState('');
-    const [subStatus, setSubStatus] = useState(''); // '', 'sending', 'done', 'error'
+    const [subStatus, setSubStatus] = useState(''); // '', 'sending', 'active', 'already', 'invalid', 'error'
 
     const subscribe = (e) => {
         e.preventDefault();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subEmail)) { setSubStatus('invalid'); return; }
         setSubStatus('sending');
-        fetch(SUBSCRIBE_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-                email: subEmail,
-                'Request': 'Email me when new blog articles are published',
-                _subject: 'New blog subscriber',
-                _template: 'table',
-                _captcha: 'false',
-            }),
-        })
-            .then((res) => res.json().catch(() => ({})).then((d) => ({ ok: res.ok, d })))
-            .then(({ ok, d }) => setSubStatus(ok && String(d.success) === 'true' ? 'done' : 'error'))
+        subscribeEmail(subEmail, 'blog')
+            .then((d) => setSubStatus(d.status === 'already' ? 'already' : 'active'))
             .catch(() => setSubStatus('error'));
     };
 
@@ -149,7 +135,9 @@ const BlogPage = () => {
 
     const subscribeForm = (
         <>
-            {subStatus === 'done' ? (
+            {subStatus === 'already' ? (
+                <p className="blog-sub-done">✓ This email is already subscribed. You'll get every new article in your inbox.</p>
+            ) : subStatus === 'active' ? (
                 <p className="blog-sub-done">✓ You're subscribed! {posts.length ? "We'll email you when a new article is out." : "We'll email you when the first article is out."}</p>
             ) : (
                 <form className="blog-sub" onSubmit={subscribe} noValidate>

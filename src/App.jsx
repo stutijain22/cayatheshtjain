@@ -16,6 +16,8 @@ const CheckoutPage = lazyPage(() => import('./screens/CheckoutPage'))
 const LoginPage = lazyPage(() => import('./screens/LoginPage'))
 const SignupPage = lazyPage(() => import('./screens/SignupPage'))
 const ForgotPasswordPage = lazyPage(() => import('./screens/ForgotPasswordPage'))
+const ResetPasswordPage = lazyPage(() => import('./screens/ResetPasswordPage'))
+const SubscriptionPage = lazyPage(() => import('./screens/SubscriptionPage'))
 const PANVerification = lazyPage(() => import('./screens/PANVerification'))
 const BankAccountDetails = lazyPage(() => import('./screens/DisclaimerPages/BankAccountDetails'))
 const RegisteredResearchAnalyst = lazyPage(() => import('./screens/DisclaimerPages/RegisteredResearchAnalyst'))
@@ -37,7 +39,7 @@ const CagrCalculator = lazyPage(() => import('./screens/tools/CagrCalculator'))
 
 const PAGES = {
   '/': HomeContent, '/know-your-ra': KnowYourRAPage, '/courses': CoursesPage, '/blog': BlogPage, '/quiz': QuizPage, '/checkout': CheckoutPage,
-  '/auth': LoginPage, '/signup': SignupPage, '/forgot-password': ForgotPasswordPage, '/pan-verification': PANVerification,
+  '/auth': LoginPage, '/signup': SignupPage, '/forgot-password': ForgotPasswordPage, '/reset-password': ResetPasswordPage, '/subscription': SubscriptionPage, '/pan-verification': PANVerification,
   '/bank-account-details': BankAccountDetails, '/registered-research-analyst': RegisteredResearchAnalyst,
   '/code-of-conduct': CodeOfConduct, '/complaints-data': ComplaintsData, '/escalation-matrix': EscalationMatrix,
   '/general-disclaimer': GeneralDisclaimer, '/grievance-redressal': GrievanceRedressal, '/investor-charter': InvestorCharter,
@@ -100,6 +102,8 @@ export function AppRoutes() {
         <Route path="/auth" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/subscription" element={<SubscriptionPage />} />
         <Route path="/bank-account-details" element={<BankAccountDetails />} />
         <Route path="/registered-research-analyst" element={<RegisteredResearchAnalyst />} />
         <Route path="/code-of-conduct" element={<CodeOfConduct />} />

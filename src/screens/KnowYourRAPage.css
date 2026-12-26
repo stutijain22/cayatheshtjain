@@ -194,38 +194,6 @@
     /* no fade: the photo sits flush on the bottom edge of the section, like a printed portrait */
 }
 
-/* vertical credentials tab on the photo's edge */
-.kp-hero-tab {
-    position: absolute;
-    right: calc(9% - 22px);
-    bottom: 12%;
-    z-index: 2;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column-reverse;
-    border-radius: 12px;
-    overflow: hidden;
-    background: linear-gradient(180deg, var(--secondary), var(--dark-accent));
-    box-shadow: 0 12px 28px rgba(15, 46, 54, 0.3);
-}
-
-.kp-hero-tab li {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    padding: 1.1rem 0.7rem;
-    color: var(--dark-bg);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-.kp-hero-tab li + li {
-    border-bottom: 1px solid rgba(15, 46, 54, 0.25);
-}
-
 /* ---------- Body ---------- */
 .kp-body {
     padding: 3.5rem 0 5.5rem;
@@ -453,87 +421,133 @@
 }
 
 /* ---------- Markets + process ---------- */
-.kp-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
-.kp-tags span {
-    padding: 0.35rem 0.95rem;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid rgba(82, 171, 152, 0.45);
-    color: var(--primary);
-    font-size: var(--font-xs);
-    font-weight: 700;
-}
-
-/* ---------- Process timeline: four steps, all visible ---------- */
 .kp-wide {
     max-width: 1100px;
 }
 
-.kp-timeline {
-    list-style: none;
-    margin: 2.25rem 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-    position: relative;
+/* ---------- What I trade, and how: its own light band, so it doesn't sit on the page's grey-blue fade ---------- */
+.kp-body section.kp-soft,
+.kp-body section.kp-band + section.kp-soft {
+    margin-top: 0;
+    padding: 4.5rem 0;
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(82, 171, 152, 0.1), transparent 50%),
+        linear-gradient(180deg, #ffffff 0%, #f1f7f6 100%);
+    border-bottom: 1px solid rgba(82, 171, 152, 0.15);
 }
 
-/* the line that joins the four numbers */
-.kp-timeline::before {
+/* intro + markets on the left, the 4 steps on the right */
+.kp-process {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 3.5rem;
+    align-items: start;
+}
+
+.kp-tags-title {
+    margin: 1.75rem 0 0.85rem;
+    color: var(--secondary);
+    font-size: var(--font-xs);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+/* markets: a tidy two-column checklist, every row the same */
+.kp-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+}
+
+.kp-tags li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(82, 171, 152, 0.28);
+    box-shadow: 0 4px 12px rgba(43, 103, 119, 0.05);
+    color: var(--primary);
+    font-size: var(--font-sm);
+    font-weight: 700;
+}
+
+.kp-tags li::before {
     content: '';
-    position: absolute;
-    top: 27px;
-    left: 28px;
-    /* ends at the centre of the last number: one column width (minus half a circle) from the right */
-    right: calc((100% - 3 * 1.25rem) / 4 - 28px);
-    height: 2px;
-    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--dark-accent));
-    opacity: 0.45;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+/* steps: one white panel, a vertical line joining the numbers */
+.kp-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 2rem 2rem 0.5rem;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid rgba(82, 171, 152, 0.22);
+    box-shadow: 0 18px 44px rgba(43, 103, 119, 0.08);
 }
 
 .kp-timeline li {
     position: relative;
-    padding: 0 0.25rem;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    column-gap: 1.25rem;
+    padding-bottom: 1.75rem;
+}
+
+/* the line from this number down to the next one */
+.kp-timeline li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 23px;
+    top: 52px;
+    bottom: 4px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--secondary), rgba(82, 171, 152, 0.15));
 }
 
 .kp-tl-n {
-    position: relative;
+    grid-row: span 2;
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
-    margin-bottom: 1.1rem;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--dark-bg), var(--primary));
     color: #ffffff;
     font-family: var(--kp-serif);
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     font-weight: 700;
-    box-shadow: 0 0 0 6px #eef4f6, 0 10px 24px rgba(15, 46, 54, 0.22);
+    box-shadow: 0 8px 18px rgba(15, 46, 54, 0.2);
     transition: transform 0.3s, background 0.3s;
 }
 
 .kp-timeline li:hover .kp-tl-n {
-    transform: translateY(-4px);
+    transform: scale(1.06);
     background: linear-gradient(135deg, var(--primary), var(--secondary));
 }
 
 .kp-timeline h3 {
+    align-self: end;
+    margin: 0.2rem 0 0.35rem;
     font-family: var(--kp-serif);
     font-size: var(--font-lg);
     font-weight: 700;
     color: var(--dark-bg);
-    margin-bottom: 0.45rem;
 }
 
 .kp-timeline p {
+    margin: 0;
     color: var(--text-muted);
     font-size: var(--font-sm);
     line-height: 1.65;
@@ -765,26 +779,6 @@
     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- Section labels (01–04) ---------- */
-.kp-label {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-bottom: 0.75rem;
-    color: var(--secondary);
-    font-size: var(--font-xs);
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-.kp-label::before {
-    content: '';
-    width: 32px;
-    height: 2px;
-    background: var(--secondary);
-}
-
 /* ---------- Ledger: hint in the empty column + progress bar ---------- */
 .kp-ghost {
     width: 100%;
@@ -856,21 +850,15 @@
     }
 
     .kp-hero-photo {
-        inset: 0 32px 0 0;
-    }
-
-    .kp-hero-tab {
-        right: 10px;
+        inset: 0;
     }
 }
 
 @media (max-width: 900px) {
-    .kp-timeline {
-        grid-template-columns: 1fr 1fr;
-        row-gap: 2rem;
+    .kp-process {
+        grid-template-columns: 1fr;
+        gap: 2rem;
     }
-
-    .kp-timeline::before { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -880,13 +868,12 @@
     .kp-pull { padding-left: 3rem; }
     .kp-pull-mark { font-size: 5rem; top: 1.6rem; }
     .kp-body section.kp-band { padding: 3rem 0; margin-top: 3rem; }
-    .kp-timeline { grid-template-columns: 1fr; }
-    .kp-timeline li { display: grid; grid-template-columns: 56px 1fr; column-gap: 1rem; }
-    .kp-tl-n { grid-row: span 2; margin-bottom: 0; }
+    .kp-body section.kp-soft { padding: 3rem 0; }
+    .kp-timeline { padding: 1.5rem 1.1rem 0.25rem; border-radius: 20px; }
+    .kp-timeline li { column-gap: 1rem; padding-bottom: 1.5rem; }
     .kp-hero-copy { padding: 2.75rem 1rem 2rem; }
     .kp-hero-visual { width: calc(100% - 2rem); margin: 0 1rem; }
     .kp-title-big { white-space: normal; }
-    .kp-hero-tab li { padding: 0.85rem 0.55rem; font-size: 0.7rem; }
     .kp-hero-btn { width: 100%; justify-content: center; }
     .kp-body { padding: 2.5rem 0 4rem; }
     .kp-body section + section { margin-top: 2.75rem; }

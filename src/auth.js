@@ -3,6 +3,8 @@ import {
     signInWithEmailAndPassword,
     signInWithPopup,
     sendPasswordResetEmail,
+    verifyPasswordResetCode,
+    confirmPasswordReset,
     updateProfile,
     signOut,
     GoogleAuthProvider,
@@ -80,7 +82,28 @@ export const signInWithApple = async () => {
     return user;
 };
 
-export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+// Firebase's free plan can't point its reset email at this site, so the email is sent by our own
+// API (kyc-api/netlify/functions/send-reset.mjs) from support@cayatheshtjain.com, linking to /reset-password.
+// Without VITE_RESET_API_URL it falls back to Firebase's own email (which opens Firebase's default page).
+const RESET_API_URL = import.meta.env.VITE_RESET_API_URL;
+export const resetPassword = async (email) => {
+    if (!RESET_API_URL) return sendPasswordResetEmail(auth, email, { url: `${window.location.origin}/auth` });
+    const res = await fetch(RESET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+    }).catch(() => null);
+    if (!res) throw Object.assign(new Error('network'), { code: 'auth/network-request-failed' });
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.reason) console.warn('Reset API reason:', data.reason);
+        throw Object.assign(new Error(data.error || 'Request failed'), { code: res.status === 400 ? 'auth/invalid-email' : 'reset/unavailable' });
+    }
+};
+
+// Reset page: check the link (returns the account's email), then save the new password.
+export const checkResetCode = (oobCode) => verifyPasswordResetCode(auth, oobCode);
+export const completePasswordReset = (oobCode, newPassword) => confirmPasswordReset(auth, oobCode, newPassword);
 
 export const logout = () => signOut(auth);
 
@@ -97,6 +120,14 @@ export const authErrorMessage = (err) => {
             return 'Please enter a valid email address.';
         case 'auth/weak-password':
             return 'Password must be at least 6 characters.';
+        case 'auth/expired-action-code':
+            return 'This reset link has expired.';
+        case 'auth/invalid-action-code':
+            return 'This reset link is invalid or has already been used.';
+        case 'auth/unauthorized-continue-uri':
+            return 'This website domain is not authorised in Firebase yet.';
+        case 'reset/unavailable':
+            return 'Could not send the reset email right now. Please try again in a few minutes.';
         case 'auth/too-many-requests':
             return 'Too many attempts. Please wait a few minutes and try again.';
         case 'auth/popup-closed-by-user':

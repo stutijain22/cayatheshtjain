@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './Landing.css';
-import { SEBI_REG_NO } from '../data/registration';
 
 // Thin teal→green bar at the top of the landing page that fills as you scroll.
 export const ScrollProgress = () => {
@@ -25,26 +24,48 @@ export const ScrollProgress = () => {
     return <div className="lp-progress" style={{ transform: `scaleX(${p})` }} aria-hidden="true" />;
 };
 
-// Slim scrolling strip of real credentials / service facts (no figures or claims beyond these).
-const TRUST_ITEMS = [
-    'SEBI Registered Research Analyst',
-    `Reg. No. ${SEBI_REG_NO}`,
-    'Chartered Accountant',
-    '7+ Years in Trading & Investing',
-    '"Double Engine" Research — Fundamentals + Technicals',
-    'Detailed Research Reports',
-    'Buy & Sell Alerts',
-    'Updates on Telegram & WhatsApp',
+// Live market strip: TradingView's free "Ticker Tape" widget (prices + % change, green up / red down).
+// Indian symbols use BSE codes: TradingView widgets don't carry live NSE stock data. Edit the list freely.
+// Prices are shown for information only, not as recommendations.
+const TICKER_SYMBOLS = [
+    { proName: 'BSE:SENSEX', title: 'Sensex' },
+    { proName: 'BSE:BANKEX', title: 'Bankex' },
+    { proName: 'BSE:RELIANCE', title: 'Reliance' },
+    { proName: 'BSE:HDFCBANK', title: 'HDFC Bank' },
+    { proName: 'BSE:ICICIBANK', title: 'ICICI Bank' },
+    { proName: 'BSE:TCS', title: 'TCS' },
+    { proName: 'BSE:INFY', title: 'Infosys' },
+    { proName: 'BSE:BHARTIARTL', title: 'Bharti Airtel' },
+    { proName: 'BSE:SBIN', title: 'SBI' },
+    { proName: 'BSE:ITC', title: 'ITC' },
+    { proName: 'BSE:LT', title: 'L&T' },
+    { proName: 'BSE:MARUTI', title: 'Maruti Suzuki' },
 ];
 
-export const TrustTicker = () => (
-    <div className="lp-ticker" aria-label="Highlights">
-        <div className="lp-ticker-track">
-            {[...TRUST_ITEMS, ...TRUST_ITEMS].map((t, i) => (
-                <span key={i} className="lp-ticker-item" aria-hidden={i >= TRUST_ITEMS.length ? 'true' : undefined}>
-                    <span className="lp-ticker-dot" />{t}
-                </span>
-            ))}
+export const TrustTicker = () => {
+    const ref = useRef(null);
+    useEffect(() => {
+        const host = ref.current;
+        if (!host || host.querySelector('script')) return undefined;
+        const script = document.createElement('script');
+        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+        script.async = true;
+        script.innerHTML = JSON.stringify({
+            symbols: TICKER_SYMBOLS,
+            showSymbolLogo: true,
+            isTransparent: true,
+            displayMode: 'adaptive',
+            colorTheme: 'dark',
+            locale: 'en',
+        });
+        host.appendChild(script);
+        return () => { host.innerHTML = '<div class="tradingview-widget-container__widget"></div>'; };
+    }, []);
+    return (
+        <div className="lp-ticker lp-ticker-live" aria-label="Live market prices">
+            <div className="tradingview-widget-container" ref={ref}>
+                <div className="tradingview-widget-container__widget" />
+            </div>
         </div>
-    </div>
-);
+    );
+};

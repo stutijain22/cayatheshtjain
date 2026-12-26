@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal';
 import './Project.css';
 import './Landing.css';
-import { SEBI_REG_NO } from '../data/registration';
 
 // Counts 1 → 2 → … → `to` in whole steps (starting at 1) each time it scrolls into view.
 const CountUp = ({ to, suffix = '', stepMs = 260, startDelay = 600 }) => {
@@ -68,22 +67,7 @@ const KnowYourRA = () => {
                                     I'm not here to make you depend on my calls. I'm here to make you the prepared side of every trade.
                                 </p>
                             </div>
-                            <div className="lp-stats">
-                                <div className="lp-stat">
-                                    <span className="lp-stat-value lp-serif"><CountUp to={7} suffix="+" /></span>
-                                    <span className="lp-stat-label">Years in Trading &amp; Investing</span>
-                                </div>
-                                <div className="lp-stat">
-                                    <span className="lp-stat-value lp-serif">CA</span>
-                                    <span className="lp-stat-label">Chartered Accountant</span>
-                                </div>
-                                <div className="lp-stat">
-                                    <span className="lp-stat-value lp-serif">SEBI</span>
-                                    <span className="lp-stat-label">Registered RA · {SEBI_REG_NO}</span>
-                                </div>
-                            </div>
                             <Link to="/know-your-ra" className="lp-kyra-more">Read my story, process and promise <span aria-hidden="true">→</span></Link>
-                            <p className="lp-kyra-note">Content on this site is for education and information, not personalised investment advice.</p>
                         </Reveal>
                         <Reveal direction="right" className="page2-image-column">
                             <div className="image-wrapper">

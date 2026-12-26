@@ -31,3 +31,6 @@ ui-debug.log*
 .env
 functions/.env.local
 functions/.secret.local
+
+# Local Netlify folder
+.netlify
